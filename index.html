@@ -119,6 +119,10 @@ h1{margin:0;font-size:clamp(38px,7.6vw,62px);font-weight:800;letter-spacing:-.5p
 .hud-side{display:flex;align-items:center;gap:8px;background:var(--cream);border:3px solid var(--ink);
   border-radius:18px;padding:5px 10px;min-width:0;box-shadow:0 4px 0 var(--ink)}
 .hud-side .flag{font-size:21px;line-height:1}
+.flagcode{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.6px;color:var(--ink);
+  background:var(--paper);border:2.5px solid var(--ink);border-radius:8px;padding:0 5px;line-height:1.5}
+.flagcode.lg{font-size:26px;padding:2px 12px;border-radius:14px}
+.fl{line-height:1}
 .hud-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:14ch;color:var(--ink2)}
 .hud-me .hud-name{color:var(--teal-d)}
 .hud-score{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
@@ -241,7 +245,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
         <button class="btn btn-ghost" id="btn-settings">إعدادات</button>
       </div>
     </div>
-    <p class="foot">منافسك ذكاء اصطناعي: يفكر، ويتأخر، ويغلط أحياناً.</p>
+    <p class="foot">كل مرة منافس جديد من دولة ثانية.</p>
   </section>
 
   <section class="screen" id="s-globe">
@@ -272,7 +276,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
       <div class="hud-side hud-me">
         <span class="hud-score" id="hud-me-score">0</span>
         <span class="hud-name">أنت</span>
-        <span class="flag">🇮🇶</span>
+        <span class="flag" id="hud-me-flag">🇮🇶</span>
       </div>
     </header>
     <div class="timerbar" id="timerbar"><i id="timer-fill"></i></div>
@@ -535,6 +539,29 @@ window.GEOQ = [
     /^[A-Z]{2}$/.test(code)
       ? String.fromCodePoint.apply(null, code.split('').map((ch) => 127397 + ch.charCodeAt(0)))
       : '🌐';
+
+  /* flags: emoji when the device renders them, a readable code chip when it does not */
+  const EMOJI_OK = (function () {
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = 36; cv.height = 36;
+      const c = cv.getContext('2d');
+      c.font = '26px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      c.textBaseline = 'top';
+      c.fillText('🇯🇵', 0, 0);
+      const d = c.getImageData(0, 0, 36, 36).data;
+      let colored = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] > 12 && (Math.abs(d[i] - d[i + 1]) > 16 || Math.abs(d[i + 1] - d[i + 2]) > 16)) colored++;
+      }
+      return colored > 8;
+    } catch (e) { return true; }
+  })();
+  function flagHTML(code) {
+    if (EMOJI_OK) return '<span class="fl">' + flagOf(code) + '</span>';
+    return '<span class="flagcode">' + String(code || '').toUpperCase() + '</span>';
+  }
+  function setFlag(el, code) { if (el) el.innerHTML = flagHTML(code); }
 
   const store = {
     get(k, d) {
@@ -980,7 +1007,7 @@ window.GEOQ = [
   function flagQuestion(seen) {
     for (let tries = 0; tries < 40; tries++) {
       const c = pick(PLAYABLE);
-      const q = { q: 'علم أي دولة هذا؟', tag: 'علم', big: c.flag, opts: [], a: 0 };
+      const q = { q: 'علم أي دولة هذا؟', tag: 'علم', big: EMOJI_OK ? c.flag : '<span class="flagcode lg">' + c.c + '</span>', opts: [], a: 0 };
       const others = [];
       let guard = 0;
       while (others.length < 3 && guard < 300) {
@@ -1129,7 +1156,7 @@ window.GEOQ = [
     const card = $('#opp-card');
     const opp = opponentFor(c);
     M.pendingOpp = opp;
-    $('#opp-flag').textContent = opp.flag;
+    setFlag($('#opp-flag'), opp.code);
     $('#opp-country').textContent = opp.country;
     $('#opp-name').textContent = opp.name;
     card.hidden = false;
@@ -1149,7 +1176,7 @@ window.GEOQ = [
     M.opp = opp; M.qs = questions; M.i = 0; M.ps = 0; M.os = 0;
     M.oppForm = rnd(-8, 8); M.oppShown = false;
     M.phase = 'q'; M.resolved = false;
-    $('#hud-opp-flag').textContent = opp.flag;
+    setFlag($('#hud-opp-flag'), opp.code);
     $('#hud-opp-name').textContent = opp.name;
     $('#hud-opp-score').textContent = '0';
     $('#hud-me-score').textContent = '0';
@@ -1236,7 +1263,7 @@ window.GEOQ = [
       b.classList.add('opp');
       const badge = document.createElement('span');
       badge.className = 'badge';
-      badge.textContent = M.opp.flag;
+      badge.innerHTML = flagHTML(M.opp.code);
       b.appendChild(badge);
     }
     $('#opp-bubble-txt').textContent = M.opp.name + ' جاوب';
@@ -1316,7 +1343,7 @@ window.GEOQ = [
       : 'غلّبك ' + M.opp.name + ' من ' + M.opp.country + ' هالمرة';
     $('#res-me').textContent = String(M.ps);
     $('#res-opp').textContent = String(M.os);
-    $('#res-flag').textContent = M.opp.flag;
+    setFlag($('#res-flag'), M.opp.code);
     $('#res-name').textContent = M.opp.name;
     $('#sb-me').className = 'sb' + (win && !tie ? ' win' : '');
     $('#sb-opp').className = 'sb' + (!win && !tie ? ' win' : '');
@@ -1364,7 +1391,7 @@ window.GEOQ = [
     $('#globe-spin').addEventListener('click', () => { Globe.flick(); });
     $('#btn-fight').addEventListener('click', () => {
       sfx.tap();
-      const opp = M.pendingOpp || { name: 'لاعب', code: 'IQ', country: 'العراق', flag: '🇮🇶', acc: S.acc };
+      const opp = M.pendingOpp || { name: 'لاعب', code: 'IQ', country: 'العراق', flag: flagOf('IQ'), acc: S.acc };
       startMatch(opp, playNow());
     });
     $('#btn-again').addEventListener('click', () => { sfx.tap(); startGlobe(); });
@@ -1462,6 +1489,7 @@ window.GEOQ = [
 
   /* ============================= boot ============================= */
   wire();
+  setFlag($('#hud-me-flag'), 'IQ');
   syncSettings();
   refreshHome();
   startHomeGlobe();
@@ -1485,4 +1513,4 @@ window.GEOQ = [
 
 </script>
 </body>
-                                </html>
+  </html>
