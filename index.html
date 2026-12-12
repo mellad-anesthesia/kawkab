@@ -630,6 +630,13 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
 .chip-btn,.icon-btn{transition:transform .09s ease-out,background .14s ease}
 .icon-btn:active{transform:scale(.94)}
 
+/* onboarding layout fixes */
+#s-onb{position:absolute;justify-content:center;text-align:center}
+#s-onb .onb-top{justify-content:flex-start}
+#s-onb .onb-spacer{display:none}
+#s-onb .onb-actions{flex-direction:column;align-items:center;gap:14px}
+#s-onb .onb-dots{margin:0}
+
 </style>
 </head>
 <body>
@@ -663,7 +670,6 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
   <section class="screen" id="s-onb">
     <div class="onb-top">
       <button class="link" id="onb-skip">تخطي</button>
-      <div class="onb-dots" id="onb-dots"></div>
       <span class="onb-spacer"></span>
     </div>
     <div class="onb-body">
@@ -676,6 +682,7 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
       </label>
     </div>
     <div class="onb-actions">
+      <div class="onb-dots" id="onb-dots"></div>
       <button class="btn btn-primary btn-xl" id="onb-next">التالي</button>
     </div>
   </section>
