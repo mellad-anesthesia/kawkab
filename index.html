@@ -3316,7 +3316,7 @@ window.PACK = [
     $('#res-score').textContent = String(D.score);
     $('#res-correct').textContent = D.correct + '/' + D.qs.length;
     $('#res-coins').textContent = String(D.coins || 0);
-    $('#res-xp').textContent = '+' + D.xp;
+    $('#res-xp').textContent = '\u200E+' + D.xp;
     setFlag($('#res-flag'), D.opp.code);
     $('#res-vs').textContent = D.opp.name + ' من ' + D.opp.country + ' · ' + D.os + ' نقطة';
     if (win && !tie) sfx.win(); else if (!tie) sfx.lose();
