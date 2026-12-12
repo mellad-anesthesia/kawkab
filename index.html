@@ -562,7 +562,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
         <div class="setting">
           <div><div class="lbl">مصدر الأسئلة</div><div class="sub">جغرافيا، أو أسئلتي إذا كانت جاهزة</div></div>
           <div class="seg" id="seg-src">
-            <button data-v="geo" class="on">جغرافيا</button><button data-v="notes">أسئلتي</button>
+            <button data-v="pack" class="on">ملزمتي</button><button data-v="notes">ملزمة ملصوقة</button><button data-v="geo">جغرافيا</button>
           </div>
         </div>
         <p class="hint">المنافس يغلط بنسبة تختارها أنت. كل ما ترفع الدقة يصير أصعب.</p>
@@ -1469,6 +1469,33 @@ window.GEOQ = [
 ]
 ];
 
+/* Question pack generated from a study note (demo pack: anesthesia basics).
+   Shape: { q, opts, a, why, tag } — short options so they fit the lane boards. */
+window.PACK = [
+  { q: 'كم جرعة البروبوفول المعتادة للإحداث عند البالغ؟', opts: ['2 ملغ/كغ', '5 ملغ/كغ', '0.2 ملغ/كغ', '10 ملغ/كغ'], a: 0,
+    why: 'البروبوفول للإحداث يُعطى 1.5–2.5 ملغ/كغ وريدياً، وبدؤه سريع خلال 30–60 ثانية.' },
+  { q: 'أي دواء إحداث يخفض ضغط الدم أكثر من غيره؟', opts: ['البروبوفول', 'الكيتامين', 'الإيتوميديت', 'الأوندانسيترون'], a: 0,
+    why: 'البروبوفول يوسّع الأوعية ويقلل المقاومة المحيطية، فينخفض الضغط مع هبوط في التنفس.' },
+  { q: 'أي مرخٍ عضلي سريع المفعول يُستخدم للتثبيت؟', opts: ['سكسينيل كولين', 'روكورونيوم', 'أتراكوريوم', 'فيكورونيوم'], a: 0,
+    why: 'السكسينيل كولين يعمل خلال 45–60 ثانية ويدوم 5–10 دقائق، فيناسب التثبيت السريع.' },
+  { q: 'في أي حالة يُتجنب السكسينيل كولين؟', opts: ['الحروق القديمة', 'الربو', 'السكري', 'ارتفاع الضغط'], a: 0,
+    why: 'الحروق القديمة وإصابات الحبل الشوكي تُكثر مستقبلات الأسيتيل كولين، فيسبب الدواء فرط بوتاسيوم قاتلاً.' },
+  { q: 'ما الخطر المباشر للسكسينيل كولين في الحروق؟', opts: ['فرط بوتاسيوم', 'نقص صوديوم', 'فرط سكر', 'نقص كالسيوم'], a: 0,
+    why: 'تحرر البوتاسيوم من العضلات المتضررة قد يوقف القلب، ولذلك يُستبدل بمادة غير مزيلة للاستقطاب.' },
+  { q: 'كم يبلغ MAC للسبوفلوران عند البالغ تقريباً؟', opts: ['2%', '0.5%', '6%', '12%'], a: 0,
+    why: 'الحد الأدنى للسنخية للسبوفلوران يقارب 2% عند البالغ، وهو مقياس قوة الغاز المخدر.' },
+  { q: 'زيادة الدهون في الجسم تعني حاجة إلى المخدر…', opts: ['أقل', 'أكثر', 'نفس الحاجة', 'لا علاقة'], a: 0,
+    why: 'الدواء يذوب في الدهون، فترتفع الكمية الممتصة ويقل ما يصل إلى الدماغ، فتنخفض الحاجة.' },
+  { q: 'ما المعيار الذهبي لتأكيد وضع الأنبوب الرغامي؟', opts: ['الكابنوغرافي', 'السماع بالسماعة', 'الأشعة', 'لون الدم'], a: 0,
+    why: 'ظهور منحنى ثاني أكسيد الكربون في هواء الزفير يؤكد دخول الأنبوب إلى الرغامي وليس المريء.' },
+  { q: 'كم مرحلة للمنحنى الطبيعي للكابنوغرافي؟', opts: ['أربع', 'اثنتان', 'ثلاث', 'خمس'], a: 0,
+    why: 'المنحنى الطبيعي أربع مراحل: صعود سريع، هضبة، ثم صعود الشهيق وانحداره.' },
+  { q: 'ما دواء الوقاية من الغثيان بعد الجراحة؟', opts: ['أوندانسيترون', 'أتروبين', 'أدينوزين', 'فوروسيميد'], a: 0,
+    why: 'الأوندانسيترون 4 ملغ وريدياً مضاد للقذف ويُعطى قرب نهاية العملية للوقاية.' },
+  { q: 'كم مدة الصيام عن الطعام الصلب قبل التخدير الاختياري؟', opts: ['8 ساعات', '2 ساعة', '4 ساعات', '12 ساعة'], a: 0,
+    why: 'ثماني ساعات للطعام الصلب تقلل خطر الشفط الرئوي، وتكفي ساعتان للسوائل الصافية.' },
+];
+
 </script>
 <script>
 (function () {
@@ -1584,7 +1611,7 @@ window.GEOQ = [
     acc: store.get('acc', 75),
     qcount: store.get('qcount', 8),
     qtime: store.get('qtime', 15),
-    src: store.get('src', 'geo'),
+    src: store.get('src', 'pack'),
     notes: store.get('notes', null),
     xp: store.get('xp', 0),
     days: store.get('days', {}),
@@ -2062,6 +2089,34 @@ window.GEOQ = [
     const fact = q.why || ('الجواب الصحيح: ' + q.opts[q.a] + '.');
     if (chosenIdx === undefined || chosenIdx < 0 || chosenIdx === q.a) return fact;
     return '«' + q.opts[chosenIdx] + '» مو الجواب. ' + fact;
+  }
+
+  function buildPackQuestions(n) {
+    const pool = (window.PACK || []).slice();
+    if (!pool.length) return [];
+    const out = [];
+    let guard = 0;
+    while (out.length < n && guard < 60) {
+      guard++;
+      const s = shuffle(pool.slice());
+      for (const q of s) { if (out.length < n) out.push(q); }
+    }
+    return out;
+  }
+
+  function buildPackDash(n) {
+    const pool = (window.PACK || []).filter(function (q) {
+      return q.opts.length >= 3 && q.opts.every(function (o) { return o.length <= 16; });
+    });
+    if (pool.length < 3) return buildPackQuestions(n);
+    const out = [];
+    let guard = 0;
+    while (out.length < n && guard < 60) {
+      guard++;
+      const s = shuffle(pool.slice());
+      for (const q of s) { if (out.length < n) out.push(q); }
+    }
+    return out;
   }
 
   function buildDashQuestions(n) {
@@ -2679,21 +2734,23 @@ window.GEOQ = [
 
   function playNow() {
     let qs = null;
-    if (S.src === 'notes' && S.notes && S.notes.items && S.notes.items.length >= 4) {
+    if (S.notes && S.notes.items && S.notes.items.length >= 4 && S.src !== 'geo') {
       qs = shuffle(S.notes.items.slice()).slice(0, S.qcount);
     }
-    if (!qs || qs.length < 4) qs = buildGeoQuestions(S.qcount);
+    if (S.src === 'geo') qs = buildGeoQuestions(S.qcount);
+    if (!qs || qs.length < 4) qs = buildPackQuestions(S.qcount);
     if (!qs.length) { qs = buildGeoQuestions(S.qcount); }
     return qs;
   }
 
   function playNowDash() {
     let qs = null;
-    if (S.src === 'notes' && S.notes && S.notes.items && S.notes.items.length >= 4) {
+    if (S.notes && S.notes.items && S.notes.items.length >= 4 && S.src !== 'geo') {
       qs = shuffle(S.notes.items.filter(function (q) { return q.opts.every(function (o) { return o.length <= 16; }); }));
       qs = qs.slice(0, S.qcount);
     }
-    if (!qs || qs.length < 3) qs = buildDashQuestions(S.qcount);
+    if (S.src === 'geo') qs = buildDashQuestions(S.qcount);
+    if (!qs || qs.length < 3) qs = buildPackDash(S.qcount);
     return qs;
   }
 
@@ -2845,7 +2902,7 @@ window.GEOQ = [
     else if (h === 'dash') {
       const c = PLAYABLE.filter(function (x) { return x.c === 'CN'; })[0] || PLAYABLE[0];
       M.pendingOpp = opponentFor(c);
-      startDash(M.pendingOpp, buildDashQuestions(8));
+      startDash(M.pendingOpp, buildPackDash(8));
     }
     else if (h === 'fork') {
       const c = PLAYABLE.filter(function (x) { return x.c === 'CN'; })[0] || PLAYABLE[0];
@@ -2860,7 +2917,7 @@ window.GEOQ = [
     else if (h === 'match') {
       const c = PLAYABLE.filter(function (x) { return x.c === 'CN'; })[0] || PLAYABLE[0];
       M.pendingOpp = opponentFor(c);
-      startMatch(M.pendingOpp, buildGeoQuestions(8));
+      startMatch(M.pendingOpp, buildPackQuestions(8));
     }
   } catch (e) {}
   document.addEventListener('gesturestart', (e) => e.preventDefault());
