@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="كوكب التحدي">
-<meta name="theme-color" content="#F0F1FF">
+<meta name="theme-color" content="#0B0913">
 <meta name="description" content="لف الكرة الأرضية، طلّع منافسك من أي دولة، وتغلّبه بالأسئلة.">
 <title>كوكب التحدي</title>
 <link rel="manifest" href="manifest.json">
@@ -382,6 +382,105 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
   .hitfx{font-size:52px}
 }
 
+/* ================= DARK SHELL THEME ================= */
+:root{
+  --bg:#0B0913; --bg2:#120E1F;
+  --surface:#171227; --surface2:#211A38; --surface3:#2B2246;
+  --line:rgba(255,255,255,.09);
+  --text:#F4F1FF; --text2:#C9C1E6; --muted2:#9A91BC;
+  --accent:#7C5CFF; --accent2:#B39CFF; --accent-d:#5B3BE0;
+  --good:#3ED0A0; --bad:#FF6B8A;
+  --ink:#F4F1FF; --ink2:#C9C1E6; --muted:#9A91BC;
+  --cream:var(--surface); --paper:var(--surface2);
+}
+html,body{background:var(--bg)}
+#app{background:
+  radial-gradient(120% 80% at 82% -10%, rgba(124,92,255,.28), rgba(124,92,255,0) 62%),
+  radial-gradient(90% 70% at 8% 108%, rgba(94,58,224,.24), rgba(94,58,224,0) 60%),
+  linear-gradient(180deg,#0C0916 0%,#0B0913 46%,#100C1C 100%)}
+#app::before{opacity:.5;background:
+  radial-gradient(closest-side at 78% 6%, rgba(124,92,255,.30), rgba(124,92,255,0) 70%),
+  radial-gradient(closest-side at 12% 92%, rgba(94,58,224,.26), rgba(94,58,224,0) 70%)}
+.cloud{display:none}
+body{color:var(--text)}
+
+/* screens cross-fade */
+.screen.anim{animation:fadeIn .28s ease both}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* buttons: pills */
+.btn{border:0;border-radius:999px;background:var(--surface2);color:var(--text);
+  box-shadow:0 10px 26px -14px rgba(0,0,0,.9);font-weight:800}
+.btn:active{transform:translateY(2px);box-shadow:0 6px 16px -12px rgba(0,0,0,.9)}
+.btn-primary{background:linear-gradient(180deg,#8B6BFF,#6B4BEA);color:#fff;
+  box-shadow:0 14px 34px -14px rgba(124,92,255,.85)}
+.btn-secondary{background:linear-gradient(180deg,#4FE0B4,#2FBF95);color:#04231B}
+.btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+.btn-xl{min-height:64px;font-size:21px;border-radius:999px}
+.icon-btn{background:var(--surface2);border:1px solid var(--line);color:var(--text);
+  border-radius:50%;box-shadow:none}
+.icon-btn:active{transform:translateY(2px)}
+
+/* surfaces */
+.opp-card,.qcard,.setting,.qitem,.week-card,.dash-fb,.sb,.seg,.hearts,.chip,
+.dash-q,.dash-score,.dash-opp,.dash-qtext,.hud-side,.hud-q,.timerbar,.lifeline,.fb-why{
+  background:var(--surface);border-color:var(--line);color:var(--text);
+  box-shadow:0 12px 30px -22px rgba(0,0,0,.95)}
+.chip{background:var(--surface2);border:1px solid var(--line)}
+.chip .cl{color:var(--muted2)}
+.opt{background:var(--surface2);border:1.5px solid var(--line);color:var(--text);border-radius:20px}
+.opt .k{background:var(--surface3);color:var(--text2);border:0}
+.opt.correct{background:rgba(62,208,160,.16);border-color:rgba(62,208,160,.55)}
+.opt.wrong{background:rgba(255,107,138,.14);border-color:rgba(255,107,138,.5)}
+.opt.opp{outline:2px dashed rgba(255,216,77,.7);outline-offset:-6px}
+.seg{background:var(--surface2);border:1px solid var(--line)}
+.seg button{color:var(--text2)}
+.seg button.on{background:var(--accent);color:#fff}
+.switch::after{background:#fff}
+.flagcode{background:var(--surface3);color:var(--text2)}
+.timerbar{background:var(--surface2);border:0;height:10px;border-radius:999px;overflow:hidden}
+.timerbar i{background:linear-gradient(90deg,#8B6BFF,#B39CFF);border-radius:999px}
+.timerbar.warn i{background:linear-gradient(90deg,#FFB84D,#FF9F1A)}
+.timerbar.danger i{background:linear-gradient(90deg,#FF6B8A,#E23C5E)}
+h1,.res-title,.home-wrap h1{color:var(--text)}
+.tag,.foot,.globe-hint,.opp-line,.res-sub,.week-foot,.notes-hint{color:var(--muted2)}
+.pill{background:var(--accent);color:#fff}
+
+/* game scene on dark */
+.run{background:linear-gradient(180deg,#141029 0%,#191334 46%,#0F0C1E 100%);border:1px solid var(--line);
+  box-shadow:0 20px 50px -30px rgba(0,0,0,.95)}
+.run::after{background:linear-gradient(180deg,rgba(20,16,41,.96) 0%,rgba(20,16,41,.72) 34%,rgba(20,16,41,0) 74%)}
+.hill{background:linear-gradient(180deg,#2A2150,#1B1638)}
+.road-floor{background:repeating-linear-gradient(180deg,rgba(255,255,255,.16) 0 12px,#241C42 12px 46px)}
+.dashline{background:repeating-linear-gradient(180deg,rgba(255,255,255,.55) 0 26px,transparent 26px 58px)}
+.gate{background:var(--surface2);border:1.5px solid var(--line);color:var(--text);
+  box-shadow:0 14px 30px -22px rgba(0,0,0,.95)}
+.gate.good{background:rgba(62,208,160,.18);border-color:rgba(62,208,160,.6);color:#DFFFF2}
+.gate.bad{background:rgba(255,107,138,.16);border-color:rgba(255,107,138,.6);color:#FFE7EC}
+.hero .sh{background:rgba(0,0,0,.45)}
+.rock{background:radial-gradient(circle at 34% 28%,#6E5C8E,#3A2F57);border-color:rgba(255,255,255,.18)}
+.dash-fb{background:var(--surface2);border:1px solid var(--line)}
+.fb-line.bad{color:#FF9DB0}
+.fb-line.good{color:#7CF0C4}
+
+/* mascot */
+.mascot{position:relative;width:120px;height:120px;margin:2px auto 6px;animation:float 3.4s ease-in-out infinite}
+.mascot.sm{width:82px;height:82px}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.m-body{position:absolute;inset:8px;border-radius:46% 46% 44% 44%/50% 50% 44% 44%;
+  background:linear-gradient(180deg,#9B7BFF,#6B4BEA 70%,#5B3BE0);
+  box-shadow:inset 0 -10px 18px rgba(30,10,80,.35),0 16px 30px -18px rgba(124,92,255,.9)}
+.m-eye{position:absolute;top:40%;width:15px;height:17px;border-radius:50%;background:#fff}
+.m-eye.l{left:24%} .m-eye.r{right:24%}
+.m-eye::after{content:"";position:absolute;left:4px;top:5px;width:7px;height:8px;border-radius:50%;background:#221A3E}
+.m-mouth{position:absolute;left:50%;top:60%;transform:translateX(-50%);width:26px;height:13px;
+  border-radius:0 0 16px 16px;background:#2A1F52}
+.m-foot{position:absolute;bottom:2px;width:26px;height:12px;border-radius:999px;background:#4B32C4}
+.m-foot.l{left:22px} .m-foot.r{right:22px}
+.m-spark{position:absolute;width:12px;height:12px;border-radius:50%;background:#FFD84D;opacity:.95}
+.m-spark.s1{top:2px;right:-4px} .m-spark.s2{bottom:14px;left:-8px;width:8px;height:8px;background:#8B6BFF}
+@media (max-width:700px){ .mascot{width:96px;height:96px} }
+
 </style>
 </head>
 <body>
@@ -392,6 +491,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
   <section class="screen on" id="s-home">
     <div class="home-wrap">
       <canvas id="home-globe"></canvas>
+      <div class="mascot" aria-hidden="true"><div class="m-body"><span class="m-eye l"></span><span class="m-eye r"></span><span class="m-mouth"></span></div><span class="m-foot l"></span><span class="m-foot r"></span><span class="m-spark s1"></span><span class="m-spark s2"></span></div>
       <h1>كوكب التحدي</h1>
       <p class="tag">لف الكرة الأرضية بإصبعك، يوقف بك على دولة، ويطلعلك منافس منها. من يجيب أكثر؟</p>
       <div class="habit" id="habit">
@@ -504,6 +604,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
   </section>
 
   <section class="screen" id="s-result">
+    <div class="mascot sm" aria-hidden="true"><div class="m-body"><span class="m-eye l"></span><span class="m-eye r"></span><span class="m-mouth"></span></div><span class="m-foot l"></span><span class="m-foot r"></span><span class="m-spark s1"></span><span class="m-spark s2"></span></div>
     <div class="res-emoji" id="res-emoji">🏆</div>
     <h2 class="res-title" id="res-title">فزت!</h2>
     <p class="res-sub" id="res-sub">غلبت لي وي من الصين</p>
@@ -1566,10 +1667,10 @@ window.PACK = [
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const g = c.getContext('2d');
-    g.fillStyle = '#8ea4c6'; g.fillRect(0, 0, 256, 256);
-    g.fillStyle = '#e3ecfb';
+    g.fillStyle = '#2a2150'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#3b3168';
     for (let y = 0; y < 256; y += 64) g.fillRect(0, y, 256, 34);
-    g.fillStyle = '#5f7099';
+    g.fillStyle = '#8f7dff';
     for (let y = 0; y < 256; y += 64) { g.fillRect(84, y + 4, 7, 40); g.fillRect(165, y + 4, 7, 40); }
     const t = new THREE.CanvasTexture(c);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -1586,18 +1687,18 @@ window.PACK = [
     host.appendChild(renderer.domElement);
 
     scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xcfe0ff, 34, 105);
+    scene.fog = new THREE.Fog(0x100c1e, 30, 96);
     camera = new THREE.PerspectiveCamera(58, w / h, 0.1, 260);
     camera.position.set(0, 4.6, 10.5);
     camera.lookAt(0, 1.5, -14);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8fa6c9, 0.85));
+    scene.add(new THREE.HemisphereLight(0xd9d0ff, 0x2a2150, 0.95));
     const dir = new THREE.DirectionalLight(0xffffff, 0.42);
     dir.position.set(6, 12, 4);
     scene.add(dir);
 
     roadTex = stripeTexture();
-    const grass = new THREE.Mesh(new THREE.PlaneGeometry(220, 240), new THREE.MeshLambertMaterial({ color: 0x8fd3a8 }));
+    const grass = new THREE.Mesh(new THREE.PlaneGeometry(220, 240), new THREE.MeshLambertMaterial({ color: 0x2b2352 }));
     grass.rotation.x = -Math.PI / 2; grass.position.set(0, -0.05, -100); scene.add(grass);
     const roadGeo = new THREE.PlaneGeometry(11, 220);
     const roadMat = new THREE.MeshLambertMaterial({ map: roadTex });
@@ -1606,14 +1707,14 @@ window.PACK = [
     road.position.set(0, 0, -100);
     scene.add(road);
 
-    const kerbMat = new THREE.MeshLambertMaterial({ color: 0xff9aa8 });
+    const kerbMat = new THREE.MeshLambertMaterial({ color: 0x8f7dff });
     const kerbGeo = new THREE.BoxGeometry(0.5, 0.5, 220);
     kerbL = new THREE.Mesh(kerbGeo, kerbMat); kerbL.position.set(-5.7, 0.25, -100);
     kerbR = new THREE.Mesh(kerbGeo, kerbMat); kerbR.position.set(5.7, 0.25, -100);
     scene.add(kerbL); scene.add(kerbR);
 
     const propGeo = new THREE.BoxGeometry(1, 1, 1);
-    const cols = [0x9aa8ff, 0x7fd7c4, 0xffc46b, 0xff9aa8, 0xb9a7ff];
+    const cols = [0x6b57b8, 0x4a3f86, 0x7c5cff, 0x3f8f7a, 0x8b6bff];
     for (let i = 0; i < 28; i++) {
       const m = new THREE.Mesh(propGeo, new THREE.MeshLambertMaterial({ color: cols[i % cols.length] }));
       const side = i % 2 ? 1 : -1;
