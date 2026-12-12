@@ -568,6 +568,15 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
 #s-dash .timerbar.warn i{background:linear-gradient(90deg,#FFB84D,#FF9F1A)}
 #s-dash .timerbar.danger i{background:linear-gradient(90deg,#FF6B8A,#E23C5E)}
 
+/* result stats */
+.res-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;width:min(560px,100%);margin:16px 0 8px}
+.rs{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 6px;
+  display:flex;flex-direction:column;gap:3px;align-items:center}
+.rs b{font-size:clamp(19px,3.6vw,26px);color:var(--text);font-variant-numeric:tabular-nums;line-height:1.1}
+.rs span{font-size:11.5px;color:var(--muted2);font-weight:700}
+.rs:first-child b{color:var(--accent2)}
+.res-vs{margin:0 0 16px;color:var(--muted2);font-size:14px;font-weight:700}
+
 </style>
 </head>
 <body>
@@ -716,12 +725,13 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
     <div class="res-emoji" id="res-emoji">🏆</div>
     <h2 class="res-title" id="res-title">فزت!</h2>
     <p class="res-sub" id="res-sub">غلبت لي وي من الصين</p>
-    <div class="scoreboard">
-      <div class="sb" id="sb-me"><div class="who">🇮🇶 أنت</div><div class="num" id="res-me">0</div></div>
-      <div class="vs">—</div>
-      <div class="sb" id="sb-opp"><div class="who"><span id="res-flag">🇨🇳</span> <span id="res-name">لي وي</span></div><div class="num" id="res-opp">0</div></div>
+    <div class="res-stats">
+      <div class="rs"><b id="res-score">0</b><span>نقطة</span></div>
+      <div class="rs"><b id="res-correct">0/8</b><span>إجابات صحيحة</span></div>
+      <div class="rs"><b id="res-coins">0</b><span>عملة</span></div>
+      <div class="rs"><b id="res-xp">+0</b><span>XP</span></div>
     </div>
-    <div class="res-xp" id="res-xp">+0 XP</div>
+    <p class="res-vs"><span id="res-flag">🇨🇳</span> <span id="res-vs">الخصم</span></p>
     <div class="res-actions">
       <button class="btn btn-primary" id="btn-again">تحدي جديد</button>
       <button class="btn btn-ghost" id="btn-rematch">نفس الخصم</button>
@@ -3117,6 +3127,7 @@ window.PACK = [
 
   function startDash(opp, questions) {
     D.opp = opp; D.qs = questions; D.i = 0; D.score = 0; D.os = 0; D.hearts = 3; D.xp = 0;
+    D.coins = 0; D.correct = 0;
     D.oppForm = rnd(-8, 8);
     $('#dash-score').textContent = '0';
     $('#dash-opp-score').textContent = '0';
@@ -3161,8 +3172,6 @@ window.PACK = [
 
     if (window.K3D && window.K3D.supported()) {
       try {
-        D.coins = 0;
-        const cc = $('#dash-coins'); if (cc) cc.textContent = '0';
         window.K3D.onCoin = function () {
           D.coins++;
           const cc2 = $('#dash-coins'); if (cc2) cc2.textContent = String(D.coins);
@@ -3236,7 +3245,7 @@ window.PACK = [
       gates[i].classList.add('good');
       hero.classList.add('win');
       const pts = 100 + Math.round(50 * (left / D.dur));
-      D.score += pts; D.xp += 12; addXP(12);
+      D.score += pts; D.xp += 12; D.correct++; addXP(12);
       $('#dash-score').textContent = String(D.score);
       sfx.correct();
       oppScoresDash();
@@ -3304,13 +3313,12 @@ window.PACK = [
     $('#res-emoji').textContent = tie ? '🤝' : win ? '🏆' : '😤';
     $('#res-title').textContent = tie ? 'تعادل!' : win ? 'فزت!' : 'خسرت…';
     $('#res-sub').textContent = 'مسار الجري · ' + (tie ? 'مستوى متقارب مع ' : win ? 'غلبت ' : 'غلّبك ') + D.opp.name + ' من ' + D.opp.country;
-    $('#res-me').textContent = String(D.score);
-    $('#res-opp').textContent = String(D.os);
+    $('#res-score').textContent = String(D.score);
+    $('#res-correct').textContent = D.correct + '/' + D.qs.length;
+    $('#res-coins').textContent = String(D.coins || 0);
+    $('#res-xp').textContent = '+' + D.xp;
     setFlag($('#res-flag'), D.opp.code);
-    $('#res-name').textContent = D.opp.name;
-    $('#sb-me').className = 'sb' + (win && !tie ? ' win' : '');
-    $('#sb-opp').className = 'sb' + (!win && !tie ? ' win' : '');
-    $('#res-xp').textContent = '+' + D.xp + ' XP';
+    $('#res-vs').textContent = D.opp.name + ' من ' + D.opp.country + ' · ' + D.os + ' نقطة';
     if (win && !tie) sfx.win(); else if (!tie) sfx.lose();
     refreshHabit();
     show('result');
