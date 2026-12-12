@@ -1953,6 +1953,10 @@ window.GEOQ = [
     return out;
   }
 
+  function factOf(q) {
+    return q.why || ('الجواب الصحيح: ' + q.opts[q.a] + '.');
+  }
+
   function explain(q, chosenIdx) {
     const fact = q.why || ('الجواب الصحيح: ' + q.opts[q.a] + '.');
     if (chosenIdx === undefined || chosenIdx < 0 || chosenIdx === q.a) return fact;
@@ -2299,7 +2303,7 @@ window.GEOQ = [
       line.className = 'fb-line bad';
     }
     const why = $('#fb-why');
-    why.textContent = explain(q, M.pickIdx);
+    why.textContent = factOf(q);
     why.hidden = true;
     $('#fb-why-btn').hidden = false;
     $('#fb').hidden = false;
@@ -2480,7 +2484,7 @@ window.GEOQ = [
       ? 'انتهى الوقت — الصحيح: ' + q.opts[q.a]
       : '«' + q.opts[chosenIdx] + '» مو الجواب — الصحيح: ' + q.opts[q.a];
     line.className = 'fb-line bad';
-    $('#dash-fb-why').textContent = explain(q, chosenIdx);
+    $('#dash-fb-why').textContent = factOf(q);
     $('#dash-continue').textContent = D.hearts <= 0 ? 'النتيجة' : 'متابعة';
     $('#dash-fb').hidden = false;
   }
@@ -2732,4 +2736,4 @@ window.GEOQ = [
 
 </script>
 </body>
-      </html>
+        </html>
