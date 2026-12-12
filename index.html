@@ -541,6 +541,13 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
 .br-xp{color:var(--accent2);font-size:14.5px}
 .board-note{margin-top:16px;color:var(--muted2);font-size:14px}
 
+/* result scoreboard on the dark shell */
+.sb{border:1px solid var(--line);box-shadow:none}
+.sb .who{color:var(--muted2)}
+.sb.win{background:rgba(62,208,160,.18);border-color:rgba(62,208,160,.5)}
+.sb.win .who{color:#BFF3DE}
+.sb.win .num{color:#7CF0C4}
+
 </style>
 </head>
 <body>
@@ -643,7 +650,7 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
     <button class="icon-btn boost-back" id="board-back" aria-label="رجوع">›</button>
     <h2 class="board-title">المتصدرون</h2>
     <div class="board-list" id="board-list"></div>
-    <p class="board-note">اكسب XP من كل جواب صحيح عشان تدخل اللوحة.</p>
+    <p class="board-note">الأسماء فوق عيّنة تجريبية، مو لاعبين حقيقيين. اكسب XP من كل جواب صحيح عشان تدخل اللوحة.</p>
   </section>
 
   <section class="screen" id="s-dash">
@@ -1758,6 +1765,43 @@ window.PACK = [
     return t;
   }
 
+
+  function grassTexture() {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const g = c.getContext('2d');
+    g.fillStyle = '#86cf9c'; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = '#93dba8';
+    for (let y = 0; y < 64; y += 16) g.fillRect(0, y, 64, 8);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(58, 84);
+    return t;
+  }
+
+  function facadeTexture(base, win) {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const g = c.getContext('2d');
+    g.fillStyle = base; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = win;
+    for (let y = 9; y < 58; y += 16) for (let x = 7; x < 58; x += 16) g.fillRect(x, y, 9, 10);
+    const t = new THREE.CanvasTexture(c);
+    return t;
+  }
+
+  function skyTexture() {
+    const c = document.createElement('canvas');
+    c.width = 8; c.height = 256;
+    const g = c.getContext('2d');
+    const grd = g.createLinearGradient(0, 0, 0, 256);
+    grd.addColorStop(0, '#9dc0ff');
+    grd.addColorStop(0.5, '#cfe0ff');
+    grd.addColorStop(1, '#eef4ff');
+    g.fillStyle = grd; g.fillRect(0, 0, 8, 256);
+    return new THREE.CanvasTexture(c);
+  }
+
   function build() {
     const host = document.getElementById('run3d');
     const w = host.clientWidth, h = host.clientHeight;
@@ -1767,19 +1811,21 @@ window.PACK = [
     host.appendChild(renderer.domElement);
 
     scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xe4e7ff, 42, 110);
-    camera = new THREE.PerspectiveCamera(58, w / h, 0.1, 260);
+    scene.background = skyTexture();
+    scene.fog = new THREE.Fog(0xdbe8ff, 44, 120);
+    camera = new THREE.PerspectiveCamera(58, w / h, 0.1, 340);
     camera.position.set(0, 4.6, 10.5);
     camera.lookAt(0, 1.5, -14);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xc9d4ff, 1.05));
-    const dir = new THREE.DirectionalLight(0xffffff, 0.55);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xd6e6ff, 0.58));
+    const dir = new THREE.DirectionalLight(0xffffff, 0.34);
     dir.position.set(6, 12, 4);
     scene.add(dir);
 
     roadTex = stripeTexture();
-    const grass = new THREE.Mesh(new THREE.PlaneGeometry(220, 240), new THREE.MeshLambertMaterial({ color: 0xc9e8cd }));
-    grass.rotation.x = -Math.PI / 2; grass.position.set(0, -0.05, -100); scene.add(grass);
+    const grassTex = grassTexture();
+    const grass = new THREE.Mesh(new THREE.PlaneGeometry(420, 460), new THREE.MeshBasicMaterial({ map: grassTex }));
+    grass.rotation.x = -Math.PI / 2; grass.position.set(0, -0.05, -200); scene.add(grass);
     const roadGeo = new THREE.PlaneGeometry(11, 220);
     const roadMat = new THREE.MeshBasicMaterial({ map: roadTex });
     road = new THREE.Mesh(roadGeo, roadMat);
@@ -1793,17 +1839,31 @@ window.PACK = [
     kerbR = new THREE.Mesh(kerbGeo, kerbMat); kerbR.position.set(5.7, 0.25, -100);
     scene.add(kerbL); scene.add(kerbR);
 
+    // two rows of pastel buildings on each verge, recycled toward the camera
     const propGeo = new THREE.BoxGeometry(1, 1, 1);
-    const cols = [0xa8e6cf, 0xffd3b6, 0xd5c6ff, 0xfff0b8, 0xb8e0ff, 0xffc2d1];
-    for (let i = 0; i < 28; i++) {
-      const m = new THREE.Mesh(propGeo, new THREE.MeshLambertMaterial({ color: cols[i % cols.length] }));
-      const side = i % 2 ? 1 : -1;
-      const row = i % 4 < 2 ? 0 : 1;
-      const hh = 1.6 + Math.random() * (row ? 9 : 5);
-      const ww = 1.2 + Math.random() * (row ? 3 : 1.8);
-      m.scale.set(ww, hh, 1.2 + Math.random() * 2.2);
-      m.position.set(side * (7.4 + row * 3.4 + Math.random() * 2.6), hh / 2, -6 - (i >> 1) * 9 - Math.random() * 5);
-      scene.add(m); props.push(m);
+    const pal = [['#a8e6cf', '#74bd9c'], ['#ffd3b6', '#e2a077'], ['#d5c6ff', '#9f8ad8'],
+                 ['#fff0b8', '#dcc262'], ['#b8e0ff', '#87b6da'], ['#ffc2d1', '#dd95ab']];
+    const faces = pal.map(function (p) { return facadeTexture(p[0], p[1]); });
+    const roofMat = new THREE.MeshLambertMaterial({ color: 0xf3f0ff });
+    function building(side, row, z, span) {
+      const near = row === 0;
+      const h = near ? 3 + Math.random() * 4.5 : 6 + Math.random() * 7;
+      const w = near ? 1.9 + Math.random() * 1.7 : 2.6 + Math.random() * 2.6;
+      const d = near ? 1.9 + Math.random() * 1.7 : 2.6 + Math.random() * 2.6;
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(propGeo, new THREE.MeshLambertMaterial({ map: faces[Math.floor(Math.random() * faces.length)] }));
+      body.scale.set(w, h, d); body.position.y = h / 2; g.add(body);
+      if (near) {
+        const roof = new THREE.Mesh(propGeo, roofMat);
+        roof.scale.set(w + 0.35, 0.3, d + 0.35); roof.position.y = h + 0.15; g.add(roof);
+      }
+      g.position.set(side * (near ? 7.7 + Math.random() * 1.5 : 12.4 + Math.random() * 4.2), 0, z);
+      g.userData.span = span;
+      scene.add(g); props.push(g);
+    }
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 14; i++) building(side, 0, -6 - i * 8 - Math.random() * 2.5, 14 * 8);
+      for (let i = 0; i < 10; i++) building(side, 1, -10 - i * 11 - Math.random() * 4, 10 * 11);
     }
 
     hero = new THREE.Group();
@@ -1841,18 +1901,24 @@ window.PACK = [
     hero.scale.setScalar(1.05);
     scene.add(hero);
 
-    // trees on the verges
+    // trees in two rows on the verges
     const trunkMat = new THREE.MeshLambertMaterial({ color: 0xa97b5a });
-    const leafMat = new THREE.MeshLambertMaterial({ color: 0x7fd6a4 });
-    for (let i = 0; i < 26; i++) {
+    const leafMat = new THREE.MeshLambertMaterial({ color: 0x5fc98a });
+    const leafMat2 = new THREE.MeshLambertMaterial({ color: 0x74d99b });
+    function tree(side, x, z, span, s2) {
       const g = new THREE.Group();
-      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.9, 6), trunkMat);
-      tr.position.y = 0.45; g.add(tr);
-      const lf = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.5, 7), leafMat);
-      lf.position.y = 1.5; g.add(lf);
-      const side = i % 2 ? 1 : -1;
-      g.position.set(side * (5.4 + Math.random() * 1.6), 0, -6 - i * 7 - Math.random() * 4);
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 1, 6), trunkMat);
+      tr.position.y = 0.5; g.add(tr);
+      const lf = new THREE.Mesh(new THREE.ConeGeometry(0.66, 1.7, 7), s2 ? leafMat2 : leafMat);
+      lf.position.y = 1.6; g.add(lf);
+      g.position.set(side * x, 0, z);
+      g.scale.setScalar(0.9 + Math.random() * 0.5);
+      g.userData.span = span;
       scene.add(g); props.push(g);
+    }
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 12; i++) tree(side, 6.5 + Math.random() * 0.5, -4 - i * 10 - Math.random() * 3, 120, i % 2 === 0);
+      for (let i = 0; i < 8; i++) tree(side, 10.4 + Math.random() * 1.4, -8 - i * 15 - Math.random() * 5, 120, i % 2 === 1);
     }
 
     // coins down the lanes
@@ -1888,9 +1954,10 @@ window.PACK = [
     clock += dt;
 
     roadTex.offset.y -= dt * 1.35;
+    grassTex.offset.y -= dt * 1.7;
     for (const p of props) {
       p.position.z += speed * dt;
-      if (p.position.z > 8) p.position.z -= 200;
+      if (p.position.z > 12) p.position.z -= p.userData.span;
     }
     for (const o of obstacles) {
       o.position.z += speed * dt;
