@@ -637,6 +637,12 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
 #s-onb .onb-actions{flex-direction:column;align-items:center;gap:14px}
 #s-onb .onb-dots{margin:0}
 
+/* onboarding art */
+.ov-svg{width:240px;height:96px;display:block;filter:drop-shadow(0 8px 16px rgba(0,0,0,.45))}
+.onb-dot{background:rgba(255,255,255,.34)}
+.onb-dot.on{background:var(--accent)}
+#s-globe{position:absolute}
+
 </style>
 </head>
 <body>
@@ -3420,9 +3426,27 @@ window.PACK = [
 
   /* ============================= first run ============================= */
   const ONB_VIS = {
-    lanes: '<i class="ov-lane"></i><i class="ov-lane"></i><i class="ov-lane"></i>',
+    lanes: '<svg class="ov-svg" viewBox="0 0 240 96" aria-hidden="true">' +
+      '<path d="M78 26 L162 26 L210 96 L30 96 Z" fill="#c9cef2"/>' +
+      '<path d="M114 34 L126 34 L130 62 L110 62 Z" fill="#fff" opacity=".85"/>' +
+      '<path d="M108 70 L132 70 L136 96 L104 96 Z" fill="#fff" opacity=".85"/>' +
+      '<rect x="22" y="6" width="56" height="24" rx="8" fill="#fff"/>' +
+      '<rect x="92" y="0" width="56" height="24" rx="8" fill="#fff"/>' +
+      '<rect x="162" y="6" width="56" height="24" rx="8" fill="#fff"/>' +
+      '<rect x="47" y="30" width="6" height="10" fill="#b9bede"/>' +
+      '<rect x="117" y="24" width="6" height="12" fill="#b9bede"/>' +
+      '<rect x="187" y="30" width="6" height="10" fill="#b9bede"/>' +
+      '</svg>',
     hearts: '<span class="ov-heart">❤️</span><span class="ov-heart">❤️</span><span class="ov-heart">❤️</span>',
-    coins: '<i class="ov-coin"></i><i class="ov-coin"></i><i class="ov-coin"></i>',
+    coins: '<svg class="ov-svg" viewBox="0 0 240 96" aria-hidden="true">' +
+      '<path d="M78 26 L162 26 L210 96 L30 96 Z" fill="#c9cef2"/>' +
+      '<path d="M114 34 L126 34 L130 62 L110 62 Z" fill="#fff" opacity=".85"/>' +
+      '<path d="M108 70 L132 70 L136 96 L104 96 Z" fill="#fff" opacity=".85"/>' +
+      '<circle cx="120" cy="50" r="11" fill="#FFCC33"/><circle cx="120" cy="50" r="5" fill="#FFE38A"/>' +
+      '<circle cx="98" cy="66" r="8" fill="#FFCC33"/><circle cx="98" cy="66" r="3.4" fill="#FFE38A"/>' +
+      '<circle cx="142" cy="70" r="9" fill="#FFCC33"/><circle cx="142" cy="70" r="4" fill="#FFE38A"/>' +
+      '<circle cx="120" cy="86" r="10" fill="#FFCC33"/><circle cx="120" cy="86" r="4.4" fill="#FFE38A"/>' +
+      '</svg>',
     note: '<div class="ov-note"><i style="width:80%"></i><i style="width:62%"></i><i style="width:72%"></i></div>',
   };
   const ONB = [
