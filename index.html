@@ -268,7 +268,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
   border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);isolation:isolate;
   background:linear-gradient(180deg,#CFE3FF 0%,#E2F0FF 42%,#F1F8FF 68%,#E6F1FF 100%)}
 .sky{position:absolute;inset:0;pointer-events:none}
-.run::after{content:"";position:absolute;left:0;right:0;top:0;height:46%;z-index:2;pointer-events:none;
+.run::after{content:"";position:absolute;left:0;right:0;top:0;height:54%;z-index:2;pointer-events:none;
   background:linear-gradient(180deg,rgba(214,232,255,.98) 0%,rgba(214,232,255,.86) 34%,rgba(214,232,255,.35) 74%,rgba(214,232,255,0) 100%)}
 .hill{position:absolute;left:-14%;right:-14%;bottom:33%;height:26%;border-radius:50% 50% 0 0/70% 70% 0 0;
   background:linear-gradient(180deg,#BFE9D2,#8FD8B4)}
@@ -286,7 +286,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .rocks{position:absolute;inset:0}
 .rock{position:absolute;top:0;width:58px;height:48px;margin-left:-29px;
   border-radius:48% 52% 42% 58%/52% 46% 54% 48%;
-  background:radial-gradient(circle at 34% 28%,#D2B49B,#9C7B62);border:2.5px solid rgba(42,42,92,.55);
+  background:radial-gradient(circle at 34% 28%,#D2B49B,#9C7B62);border:3px solid rgba(42,42,92,.62);
   box-shadow:0 6px 0 rgba(42,42,92,.15);animation:rockRush 1.6s linear infinite}
 @keyframes rockRush{from{top:2%}to{top:99%}}
 
@@ -339,6 +339,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .hitfx{position:absolute;bottom:24%;left:50%;font-size:62px;z-index:7;pointer-events:none;
   transform:translate(-50%,10px) scale(.4);opacity:0;transition:.18s cubic-bezier(.3,1.7,.5,1)}
 .hitfx.on{opacity:1;transform:translate(-50%,-8px) scale(1.05)}
+.run::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:23px;
+  box-shadow:inset 0 -46px 60px -34px rgba(42,42,92,.20),inset 0 0 70px -30px rgba(42,42,92,.14)}
 .run.shake{animation:shake .4s ease-in-out}
 @keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,4px)}45%{transform:translate(6px,-4px)}70%{transform:translate(-5px,3px)}}
 
