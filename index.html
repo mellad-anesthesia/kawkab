@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="كوكب التحدي">
-<meta name="theme-color" content="#05070f">
+<meta name="theme-color" content="#F0F1FF">
 <meta name="description" content="لف الكرة الأرضية، طلّع منافسك من أي دولة، وتغلّبه بالأسئلة.">
 <title>كوكب التحدي</title>
 <link rel="manifest" href="manifest.json">
@@ -32,6 +32,7 @@ unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C
   --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--sky2)}
 body{
   font-family:"Baloo Bhaijaan 2",Cairo,"SF Arabic","Geeza Pro",system-ui,sans-serif;
@@ -101,17 +102,20 @@ h1{margin:0;font-size:clamp(38px,7.6vw,62px);font-weight:800;letter-spacing:-.5p
 .globe-hint{font-weight:800;font-size:16px;color:var(--ink);background:rgba(255,255,255,.92);
   border:3px solid var(--ink);padding:7px 18px;border-radius:999px;box-shadow:0 4px 0 var(--ink);transition:opacity .3s}
 .opp-card{position:absolute;left:50%;transform:translate(-50%,150%);bottom:calc(var(--safe-b) + 20px);
-  width:min(560px,calc(100% - 28px));z-index:6;
-  display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:26px;
+  width:min(620px,calc(100% - 28px));z-index:6;
+  display:flex;flex-direction:column;gap:12px;padding:14px 16px;border-radius:26px;
   background:var(--cream);border:3px solid var(--ink);box-shadow:0 8px 0 var(--ink), 0 20px 40px -14px rgba(23,50,75,.45);
   transition:transform .5s cubic-bezier(.16,1,.3,1)}
 .opp-card.in{transform:translate(-50%,0)}
+.opp-top{display:flex;align-items:center;gap:14px}
+.fork{display:flex;gap:10px}
+.fork .btn{flex:1;min-height:52px;border-radius:18px;font-size:16.5px}
 .opp-flag{font-size:40px;line-height:1;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
 .opp-txt{flex:1;min-width:0}
 .opp-line{font-size:14.5px;color:var(--ink2);font-weight:700}
 .opp-line b{color:var(--orange-d)}
 .opp-name{font-size:23px;font-weight:800;margin-top:-2px}
-.opp-card .btn{padding:10px 16px;font-size:15.5px;flex:none;min-height:46px;border-radius:16px}
+.opp-card .btn{padding:10px 16px}
 
 /* ---------- match ---------- */
 #s-match{padding-top:calc(var(--safe-t) + 10px);gap:9px;justify-content:flex-start}
@@ -225,6 +229,92 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
   .qcard{padding:12px}
 }
 
+
+/* ---------- lifeline + feedback ---------- */
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:10px;order:-3}
+.lifeline{border:2.5px dashed var(--ink);background:#fff;color:var(--ink);font-family:inherit;font-weight:800;
+  font-size:13.5px;padding:5px 12px;border-radius:999px;cursor:pointer}
+.lifeline:disabled{opacity:.4;border-style:solid}
+.fb{margin-top:12px;border-top:2.5px dashed rgba(42,42,92,.25);padding-top:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fb-line{font-weight:800;font-size:17px;flex:1 1 100%;color:var(--green-d)}
+.fb-line.bad{color:#C9505A}
+.fb-why-btn{border:2.5px solid var(--ink);background:var(--yellow);color:#3A2C00;font-family:inherit;font-weight:800;
+  font-size:14px;padding:6px 14px;border-radius:12px;cursor:pointer}
+.fb-why{flex:1 1 100%;background:var(--paper);border:2.5px solid var(--ink);border-radius:16px;padding:10px 14px;
+  font-size:15.5px;font-weight:600;line-height:1.7;color:var(--ink2)}
+.fb-next{margin-inline-start:auto;min-height:46px;padding:8px 22px;font-size:16px}
+.opt.gone{opacity:.32;filter:grayscale(1);pointer-events:none;text-decoration:line-through}
+
+/* ---------- lane dash ---------- */
+#s-dash{padding-top:calc(var(--safe-t) + 8px);gap:8px;justify-content:flex-start}
+.dash-hud{width:min(900px,100%);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hearts{display:flex;gap:3px;font-size:22px;line-height:1;background:var(--cream);border:3px solid var(--ink);
+  border-radius:16px;padding:4px 10px;box-shadow:0 4px 0 var(--ink)}
+.hearts .lost{filter:grayscale(1);opacity:.25}
+.dash-mid{display:flex;align-items:center;gap:8px}
+.dash-q{font-weight:800;font-size:14px;color:var(--ink2);background:#fff;border:3px solid var(--ink);
+  border-radius:14px;padding:2px 10px;box-shadow:0 4px 0 var(--ink)}
+.dash-score{font-weight:800;font-size:19px;background:var(--cream);border:3px solid var(--ink);border-radius:14px;
+  padding:2px 12px;box-shadow:0 4px 0 var(--ink);min-width:3.5ch;text-align:center}
+.dash-opp{display:flex;align-items:center;gap:5px;font-weight:800;font-size:15px;background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:2px 10px;box-shadow:0 4px 0 var(--ink)}
+.dash-opp b{font-variant-numeric:tabular-nums}
+.dash-qtext{width:min(900px,100%);text-align:center;font-weight:800;font-size:clamp(17px,2.6vw,24px);
+  background:var(--cream);border:3px solid var(--ink);border-radius:20px;padding:10px 14px;box-shadow:0 5px 0 var(--ink)}
+.track{position:relative;width:min(900px,100%);flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;min-height:0;overflow:hidden}
+.lane{position:relative;border-radius:20px;background:linear-gradient(180deg,#E9F7FF,#DCEBFF);
+  border:3px solid rgba(42,42,92,.25);overflow:hidden;display:flex;flex-direction:column;align-items:center;
+  transition:background .2s,transform .2s}
+.lane::before{content:"";position:absolute;inset:0;
+  background-image:repeating-linear-gradient(180deg, rgba(42,42,92,.22) 0 22px, transparent 22px 60px);
+  background-size:100% 60px;animation:road .9s linear infinite}
+@keyframes road{from{background-position-y:0}to{background-position-y:60px}}
+.lane.slow::before{animation-duration:1.6s}
+.lane.fast::before{animation-duration:.45s}
+.lane.good{background:linear-gradient(180deg,#D6F7E1,#BDF0CD);border-color:#2E9C63}
+.lane.bad{background:linear-gradient(180deg,#FFDCDC,#FFC7CB);border-color:#C9505A}
+.gate{position:relative;z-index:2;margin:12px 8px 0;width:calc(100% - 16px);min-height:86px;border-radius:18px;
+  background:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);color:var(--ink);
+  font-family:inherit;font-weight:800;font-size:clamp(15px,2.1vw,20px);line-height:1.35;padding:10px 8px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;text-align:center;word-break:break-word}
+.gate:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+.gate.gone{opacity:.3;pointer-events:none}
+.lane.good .gate{background:#DFFBE9}
+.lane.bad .gate{background:#FFE3E5}
+.runner{position:absolute;bottom:6%;z-index:3;opacity:0;font-size:clamp(34px,6vw,52px);line-height:1;
+  transition:transform .45s cubic-bezier(.3,1.4,.5,1),bottom .45s ease;filter:drop-shadow(0 6px 6px rgba(42,42,92,.25))}
+.runner.up{transform:translateY(-30vh) scale(.8)}
+.rock{position:absolute;bottom:12%;z-index:3;font-size:34px;opacity:0;transition:opacity .2s}
+.lane.bad .rock{opacity:1}
+.dash-fb{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 16px);width:min(620px,calc(100% - 24px));
+  background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);
+  padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:9}
+.dash-fb .fb-why{font-size:14.5px}
+.dash-fb .btn{width:100%;margin-top:4px;min-height:48px}
+
+/* ---------- habit ---------- */
+.habit{display:flex;gap:8px;margin:10px 0 4px;z-index:2;flex-wrap:wrap;justify-content:center}
+.chip{display:flex;align-items:center;gap:6px;background:var(--cream);border:3px solid var(--ink);border-radius:999px;
+  padding:4px 12px;font-weight:800;font-size:14.5px;box-shadow:0 4px 0 var(--ink);color:var(--ink)}
+.chip .ci{font-size:15px}
+.chip .cl{color:var(--ink2);font-weight:700;font-size:12.5px}
+.chip-btn{cursor:pointer;font-family:inherit}
+.res-xp{margin-top:6px;font-weight:800;color:var(--teal-d);font-size:17px}
+.week-card{background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:0 6px 0 var(--ink);padding:16px}
+.week-bars{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;height:180px}
+.wbar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.wbar .fill{width:100%;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#8B84FF,#5B57E8);
+  border:2.5px solid var(--ink);min-height:6px;transition:height .4s}
+.wbar.today .fill{background:linear-gradient(180deg,#8BF0DC,#3ED0BB)}
+.wbar .d{font-size:12px;font-weight:800;color:var(--ink2)}
+.wbar .v{font-size:12px;font-weight:800;color:var(--ink)}
+.week-foot{margin-top:12px;font-weight:700;color:var(--ink2);font-size:14.5px;text-align:center}
+
+@media (max-width:700px){
+  .track{gap:6px}
+  .gate{min-height:74px;font-size:15px}
+  .runner{font-size:34px}
+}
+
 </style>
 </head>
 <body>
@@ -233,10 +323,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
   <div class="cloud c2"><i style="left:0;top:22px;width:150px;height:56px"></i><i style="left:90px;top:0;width:100px;height:78px"></i><i style="left:160px;top:26px;width:90px;height:48px"></i></div>
 
   <section class="screen on" id="s-home">
-    <div class="brand">
+    <div class="home-wrap">
       <canvas id="home-globe"></canvas>
       <h1>كوكب التحدي</h1>
       <p class="tag">لف الكرة الأرضية بإصبعك، يوقف بك على دولة، ويطلعلك منافس منها. من يجيب أكثر؟</p>
+      <div class="habit" id="habit">
+        <div class="chip"><span class="ci">🔥</span><b id="streak-n">0</b><span class="cl">يوم متتابع</span></div>
+        <div class="chip"><span class="ci">⭐</span><b id="xp-n">0</b><span class="cl">XP</span></div>
+        <button class="chip chip-btn" id="btn-week"><span class="ci">📊</span><span class="cl">أسبوعي</span></button>
+      </div>
     </div>
     <div class="home-actions">
       <button class="btn btn-primary btn-xl" id="btn-play">ابدأ التحدي</button>
@@ -256,12 +351,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
       <button class="icon-btn" id="globe-spin" aria-label="لفة عشوائية">⟳</button>
     </div>
     <div class="opp-card" id="opp-card" hidden>
-      <div class="opp-flag" id="opp-flag">🇨🇳</div>
-      <div class="opp-txt">
-        <div class="opp-line">منافسك من <b id="opp-country">الصين</b></div>
-        <div class="opp-name" id="opp-name">لي وي</div>
+      <div class="opp-top">
+        <div class="opp-flag" id="opp-flag">🇨🇳</div>
+        <div class="opp-txt">
+          <div class="opp-line">منافسك من <b id="opp-country">الصين</b></div>
+          <div class="opp-name" id="opp-name">لي وي</div>
+        </div>
       </div>
-      <button class="btn btn-primary" id="btn-fight">يلا نافس!</button>
+      <div class="fork">
+        <button class="btn btn-primary" id="btn-fight">تحدي مباشر</button>
+        <button class="btn btn-secondary" id="btn-dash">مسار الجري</button>
+      </div>
     </div>
   </section>
 
@@ -281,14 +381,43 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
     </header>
     <div class="timerbar" id="timerbar"><i id="timer-fill"></i></div>
     <div class="qcard">
-      <div class="qtag" id="q-tag">جغرافيا</div>
-      <h2 class="qtext" id="q-text">…</h2>
-      <div class="opts" id="opts"></div>
+      <div class="qtop">
+        <div class="qtag" id="q-tag">جغرافيا</div>
+        <button class="lifeline" id="btn-lifeline">✂ استبعاد خيار</button>
+      </div>
       <div class="opp-bubble" id="opp-bubble" hidden>
         <span class="dots"><i></i><i></i><i></i></span><span id="opp-bubble-txt">منافسك يفكر</span>
       </div>
+      <h2 class="qtext" id="q-text">…</h2>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb" hidden>
+        <div class="fb-line" id="fb-line">صح!</div>
+        <button class="fb-why-btn" id="fb-why-btn">لماذا؟</button>
+        <div class="fb-why" id="fb-why" hidden></div>
+        <button class="btn btn-primary fb-next" id="fb-next">التالي</button>
+      </div>
     </div>
     <div class="toast" id="toast"></div>
+  </section>
+
+  <section class="screen" id="s-dash">
+    <header class="dash-hud">
+      <div class="hearts" id="dash-hearts"></div>
+      <div class="dash-mid">
+        <span class="dash-q" id="dash-qidx">1/10</span>
+        <span class="dash-score" id="dash-score">0</span>
+        <span class="dash-opp"><span id="dash-opp-flag">🇨🇳</span> <b id="dash-opp-score">0</b></span>
+      </div>
+      <button class="icon-btn" id="dash-quit" aria-label="خروج">✕</button>
+    </header>
+    <div class="dash-qtext" id="dash-qtext">…</div>
+    <div class="timerbar" id="dash-timerbar"><i id="dash-timerfill"></i></div>
+    <div class="track" id="track"></div>
+    <div class="dash-fb" id="dash-fb" hidden>
+      <div class="fb-line" id="dash-fb-line">صح!</div>
+      <div class="fb-why" id="dash-fb-why"></div>
+      <button class="btn btn-primary" id="dash-continue">متابعة</button>
+    </div>
   </section>
 
   <section class="screen" id="s-result">
@@ -300,6 +429,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
       <div class="vs">—</div>
       <div class="sb" id="sb-opp"><div class="who"><span id="res-flag">🇨🇳</span> <span id="res-name">لي وي</span></div><div class="num" id="res-opp">0</div></div>
     </div>
+    <div class="res-xp" id="res-xp">+0 XP</div>
     <div class="res-actions">
       <button class="btn btn-primary" id="btn-again">تحدي جديد</button>
       <button class="btn btn-ghost" id="btn-rematch">نفس الخصم</button>
@@ -360,6 +490,22 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
           </div>
         </div>
         <p class="hint">المنافس يغلط بنسبة تختارها أنت. كل ما ترفع الدقة يصير أصعب.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="s-week">
+    <div class="sheet">
+      <div class="sheet-head">
+        <button class="icon-btn" id="week-back" aria-label="رجوع">›</button>
+        <h2>أسبوعي</h2>
+      </div>
+      <div class="sheet-body">
+        <div class="week-card">
+          <div class="week-bars" id="week-bars"></div>
+          <div class="week-foot" id="week-foot"></div>
+        </div>
+        <p class="hint">كل إجابة صح تعطيك XP. اللوحة تحفظ آخر سبعة أيام على جهازك.</p>
       </div>
     </div>
   </section>
@@ -440,81 +586,811 @@ window.NAME_FALLBACK = {
 "":["أليكس","نور","كريس","مايا"]
 };
 
-/* Hand-written geography questions: [question, [4 options], correctIndex] */
+/* [question, options, correctIndex, why] */
 window.GEOQ = [
-["ما أكبر محيط في العالم؟",["المحيط الهادي","المحيط الأطلسي","المحيط الهندي","المحيط المتجمد الشمالي"],0],
-["ما أصغر قارة في العالم؟",["أوروبا","أوقيانوسيا","أمريكا الجنوبية","أفريقيا"],1],
-["ما أطول سلسلة جبال على اليابسة؟",["الأنديز","الهيمالايا","الألب","الروكي"],0],
-["ما أكبر صحراء حارة في العالم؟",["الصحراء الكبرى","صحراء الربع الخالي","صحراء غوبي","صحراء كالاهاري"],0],
-["أي نهر يمر بمدينة بغداد؟",["دجلة","الفرات","النيل","الكارون"],0],
-["أي نهر يمر بمدينة القاهرة؟",["النيل","دجلة","الفرات","الأردن"],0],
-["ما أكبر دولة في العالم من حيث المساحة؟",["روسيا","كندا","الصين","الولايات المتحدة"],0],
-["ما أكبر دولة عربية من حيث المساحة؟",["الجزائر","السعودية","السودان","ليبيا"],0],
-["ما أصغر دولة في العالم؟",["الفاتيكان","موناكو","سان مارينو","مالطا"],0],
-["كم عدد قارات العالم؟",["سبع","خمس","ست","ثماني"],0],
-["ما أعلى قمة جبلية في العالم؟",["إيفرست","كيه تو","كليمنجارو","مونت بلان"],0],
-["ما أعلى جبل في أفريقيا؟",["كليمنجارو","كينيا","رونزوري","أطلس"],0],
-["أي بحر يفصل أوروبا عن أفريقيا؟",["البحر المتوسط","البحر الأحمر","البحر الأسود","بحر قزوين"],0],
-["البحر الأحمر يفصل بين أي قارتين؟",["أفريقيا وآسيا","أوروبا وآسيا","أفريقيا وأوروبا","آسيا وأستراليا"],0],
-["أي مضيق يربط البحر المتوسط بالمحيط الأطلسي؟",["مضيق جبل طارق","مضيق هرمز","مضيق البوسفور","مضيق ملقا"],0],
-["ما القناة التي تربط البحر الأحمر بالبحر المتوسط؟",["قناة السويس","قناة بنما","قناة كييل","قناة كورينث"],0],
-["ما أكبر جزيرة في العالم؟",["جرينلاند","غينيا الجديدة","بورنيو","مدغشقر"],0],
-["ما الدولة الأكثر سكاناً في العالم؟",["الهند","الصين","الولايات المتحدة","إندونيسيا"],0],
-["ما أكبر دولة في أمريكا الجنوبية؟",["البرازيل","الأرجنتين","بيرو","كولومبيا"],0],
-["ما عاصمة اليابان؟",["طوكيو","أوساكا","كيوتو","سيول"],0],
-["ما عاصمة مصر؟",["القاهرة","الإسكندرية","الجيزة","أسوان"],0],
-["ما عاصمة السعودية؟",["الرياض","جدة","مكة المكرمة","الدمام"],0],
-["ما عاصمة المغرب؟",["الرباط","الدار البيضاء","مراكش","فاس"],0],
-["ما عاصمة ألمانيا؟",["برلين","ميونخ","هامبورغ","فرانكفورت"],0],
-["ما عاصمة كندا؟",["أوتاوا","تورونتو","مونتريال","فانكوفر"],0],
-["ما عاصمة أستراليا؟",["كانبرا","سيدني","ملبورن","بيرث"],0],
-["ما عاصمة تركيا؟",["أنقرة","إسطنبول","إزمير","بورصة"],0],
-["ما عاصمة البرازيل؟",["برازيليا","ريو دي جانيرو","ساو باولو","سلفادور"],0],
-["ما عاصمة سلطنة عمان؟",["مسقط","صلالة","صحار","نزوى"],0],
-["ما عاصمة الأردن؟",["عمّان","إربد","الزرقاء","العقبة"],0],
-["أي دولة تُعرف ببلاد الشمس المشرقة؟",["اليابان","الصين","كوريا الجنوبية","تايلاند"],0],
-["ما أطول نهر في أفريقيا؟",["النيل","الكونغو","النيجر","الزمبيزي"],0],
-["ما أكبر بحيرة في العالم؟",["بحر قزوين","بحيرة فيكتوريا","بحيرة سوبيريور","بحيرة بايكال"],0],
-["ما أصغر دولة عربية من حيث المساحة؟",["البحرين","لبنان","قطر","جيبوتي"],0],
-["أي دولة عربية تطل على البحر الأحمر وتقع في آسيا؟",["اليمن","ليبيا","الجزائر","موريتانيا"],0],
-["ما أعمق نقطة في محيطات العالم؟",["خندق ماريانا","خندق تونغا","خندق جاوة","خندق بورتوريكو"],0],
-["أي دولة يمر بها خط الاستواء وعضو في جامعة الدول العربية؟",["الصومال","مصر","اليمن","عمان"],0],
-["ما أكبر جزيرة في البحر المتوسط؟",["صقلية","قبرص","سردينيا","كريت"],0],
-["ما أعلى شلال في العالم؟",["شلالات أنجل","شلالات نياجرا","شلالات فيكتوريا","شلالات إجوازو"],0],
-["أي دولة تحيط بها دولة واحدة فقط؟",["ليسوتو","إسواتيني","جيبوتي","البحرين"],0],
-["أين تقع البتراء؟",["الأردن","لبنان","سوريا","مصر"],0],
-["أين تقع الأهرامات؟",["مصر","السودان","المكسيك","العراق"],0],
-["أين يوجد برج إيفل؟",["فرنسا","إيطاليا","بلجيكا","إسبانيا"],0],
-["أين يوجد الكولوسيوم؟",["إيطاليا","اليونان","تركيا","إسبانيا"],0],
-["أين يوجد تاج محل؟",["الهند","باكستان","بنغلاديش","إيران"],0],
-["ما أكبر غابة مطيرة في العالم؟",["الأمازون","الكونغو","بورنيو","غينيا الجديدة"],0],
-["ما عملة اليابان؟",["الين","اليوان","الوون","الروبية"],0],
-["ما عملة السعودية؟",["الريال","الدينار","الدرهم","الجنيه"],0],
-["ما اللغة الأكثر تحدثاً كلغة أم في العالم؟",["الصينية الماندرين","الإنجليزية","الإسبانية","الهندية"],0],
-["ما القارة الأكثر برودة؟",["القارة القطبية الجنوبية","آسيا","أوروبا","أمريكا الشمالية"],0],
-["أي دولة تشتهر بالساعات والبنوك؟",["سويسرا","النمسا","السويد","هولندا"],0],
-["أي دولة يشبه شكلها الحذاء؟",["إيطاليا","إسبانيا","اليونان","البرتغال"],0],
-["في أي قارة يقع نهر الأمازون؟",["أمريكا الجنوبية","أفريقيا","آسيا","أمريكا الشمالية"],0],
-["ما أخفض نقطة على سطح الأرض؟",["البحر الميت","وادي الموت","بحر قزوين","خليج المكسيك"],0],
-["كم عدد الدول العربية؟",["22","18","25","20"],0],
-["أين يوجد مقر الأمم المتحدة؟",["نيويورك","جنيف","باريس","فيينا"],0],
-["أي من هذه الدول ليس لها سواحل؟",["تشاد","مصر","تركيا","البرازيل"],0],
-["ما أطول سور في العالم؟",["سور الصين العظيم","سور برلين","سور هادريان","سور المدينة"],0],
-["أي مدينة تُعرف بمدينة القنوات؟",["البندقية","أمستردام","سانت بطرسبرغ","بروج"],0],
-["أي نهر يمر بسوريا والعراق معاً؟",["الفرات","النيل","نهر الأردن","الدانوب"],0],
-["ما أكبر دولة في العالم العربي بعدد السكان؟",["مصر","الجزائر","السعودية","العراق"],0],
-["أي دولة تقع في قارتين وتطل على البحر المتوسط؟",["مصر","تونس","ليبيا","السودان"],0],
-["ما اسم البحيرة المالحة الواقعة بين الأردن وفلسطين؟",["البحر الميت","بحيرة طبريا","بحر الجليل","بحيرة الحولة"],0],
-["ما الدولة التي تقع شرق العراق؟",["إيران","الكويت","سوريا","الأردن"],0],
-["ما المدينة التي تصل بين البحر الأحمر والبحر المتوسط عبر قناة؟",["السويس","بورسعيد","الإسماعيلية","الغردقة"],0],
-["ما أكبر مدينة في العالم العربي بعدد السكان؟",["القاهرة","بغداد","الرياض","الدار البيضاء"],0],
-["أي جبال تفصل أوروبا عن آسيا؟",["جبال الأورال","جبال الألب","جبال القوقاز","جبال الكاربات"],0],
-["ما النهر الذي يمر بمدينة لندن؟",["التايمز","السين","الدانوب","الراين"],0],
-["ما النهر الذي يمر بباريس؟",["السين","التايمز","الراين","الدانوب"],0],
-["ما النهر الذي يمر بفيينا وبودابست وبلغراد؟",["الدانوب","الراين","الإلب","الفولغا"],0],
-["ما أطول نهر في أوروبا؟",["الفولغا","الدانوب","الراين","الدنيبر"],0],
-["أي دولة عربية تطل على المحيط الأطلسي والمتوسط معاً؟",["المغرب","تونس","الجزائر","ليبيا"],0],
-["ما اسم الجزيرة اليمنية الشهيرة في المحيط الهندي؟",["سقطرى","البحرين","جزر القمر","موريشيوس"],0]
+[
+"ما أكبر محيط في العالم؟",
+[
+"المحيط الهادي",
+"المحيط الأطلسي",
+"المحيط الهندي",
+"المحيط المتجمد الشمالي"
+],
+0,
+"المحيط الهادي أكبر وأعمق المحيطات، ويغطي نحو ثلث سطح الأرض."
+],
+[
+"ما أصغر قارة في العالم؟",
+[
+"أوروبا",
+"أوقيانوسيا",
+"أمريكا الجنوبية",
+"أفريقيا"
+],
+1,
+"أوقيانوسيا أصغر القارات مساحة وعدداً للسكان."
+],
+[
+"ما أطول سلسلة جبال على اليابسة؟",
+[
+"الأنديز",
+"الهيمالايا",
+"الألب",
+"الروكي"
+],
+0,
+"الأنديز تمتد على طول غرب أمريكا الجنوبية وهي أطول سلسلة جبال على اليابسة."
+],
+[
+"ما أكبر صحراء حارة في العالم؟",
+[
+"الصحراء الكبرى",
+"صحراء الربع الخالي",
+"صحراء غوبي",
+"صحراء كالاهاري"
+],
+0,
+"الصحراء الكبرى في شمال أفريقيا أكبر صحارى العالم الحارة."
+],
+[
+"أي نهر يمر بمدينة بغداد؟",
+[
+"دجلة",
+"الفرات",
+"النيل",
+"الكارون"
+],
+0,
+"بغداد مبنية على ضفة دجلة، والفرات يمر جنوب العراق."
+],
+[
+"أي نهر يمر بمدينة القاهرة؟",
+[
+"النيل",
+"دجلة",
+"الفرات",
+"الأردن"
+],
+0,
+"القاهرة على النيل، أما دجلة والفرات ففي العراق."
+],
+[
+"ما أكبر دولة في العالم من حيث المساحة؟",
+[
+"روسيا",
+"كندا",
+"الصين",
+"الولايات المتحدة"
+],
+0,
+"روسيا أكبر دولة مساحة، وتغطي أكثر من عُشر يابسة الأرض."
+],
+[
+"ما أكبر دولة عربية من حيث المساحة؟",
+[
+"الجزائر",
+"السعودية",
+"السودان",
+"ليبيا"
+],
+0,
+"الجزائر أكبر دولة عربية مساحة، وأكثر من أربعة أخماسها صحراء."
+],
+[
+"ما أصغر دولة في العالم؟",
+[
+"الفاتيكان",
+"موناكو",
+"سان مارينو",
+"مالطا"
+],
+0,
+"الفاتيكان أصغر دولة في العالم، مساحتها أقل من نصف كيلومتر مربع."
+],
+[
+"كم عدد قارات العالم؟",
+[
+"سبع",
+"خمس",
+"ست",
+"ثماني"
+],
+0,
+"القارات سبع: آسيا وأفريقيا وأوروبا وأمريكا الشمالية وأمريكا الجنوبية وأوقيانوسيا والقارة القطبية الجنوبية."
+],
+[
+"ما أعلى قمة جبلية في العالم؟",
+[
+"إيفرست",
+"كيه تو",
+"كليمنجارو",
+"مونت بلان"
+],
+0,
+"إيفرست في الهيمالايا، وارتفاعه نحو 8849 متراً."
+],
+[
+"ما أعلى جبل في أفريقيا؟",
+[
+"كليمنجارو",
+"كينيا",
+"رونزوري",
+"أطلس"
+],
+0,
+"كليمنجارو في تنزانيا أعلى قمم أفريقيا."
+],
+[
+"أي بحر يفصل أوروبا عن أفريقيا؟",
+[
+"البحر المتوسط",
+"البحر الأحمر",
+"البحر الأسود",
+"بحر قزوين"
+],
+0,
+"البحر المتوسط يفصل أوروبا شمالاً عن أفريقيا جنوباً."
+],
+[
+"البحر الأحمر يفصل بين أي قارتين؟",
+[
+"أفريقيا وآسيا",
+"أوروبا وآسيا",
+"أفريقيا وأوروبا",
+"آسيا وأستراليا"
+],
+0,
+"البحر الأحمر بين أفريقيا وآسيا، وطوله نحو 2000 كم."
+],
+[
+"أي مضيق يربط البحر المتوسط بالمحيط الأطلسي؟",
+[
+"مضيق جبل طارق",
+"مضيق هرمز",
+"مضيق البوسفور",
+"مضيق ملقا"
+],
+0,
+"مضيق جبل طارق بين المغرب وإسبانيا هو مخرج المتوسط إلى الأطلسي."
+],
+[
+"ما القناة التي تربط البحر الأحمر بالبحر المتوسط؟",
+[
+"قناة السويس",
+"قناة بنما",
+"قناة كييل",
+"قناة كورينث"
+],
+0,
+"قناة السويس في مصر تربط البحر الأحمر بالبحر المتوسط."
+],
+[
+"ما أكبر جزيرة في العالم؟",
+[
+"جرينلاند",
+"غينيا الجديدة",
+"بورنيو",
+"مدغشقر"
+],
+0,
+"جرينلاند أكبر جزيرة في العالم، وهي جزء من الدنمارك."
+],
+[
+"ما الدولة الأكثر سكاناً في العالم؟",
+[
+"الهند",
+"الصين",
+"الولايات المتحدة",
+"إندونيسيا"
+],
+0,
+"الهند تجاوزت الصين في عدد السكان منذ 2023."
+],
+[
+"ما أكبر دولة في أمريكا الجنوبية؟",
+[
+"البرازيل",
+"الأرجنتين",
+"بيرو",
+"كولومبيا"
+],
+0,
+"البرازيل أكبر دول أمريكا الجنوبية مساحة وسكاناً."
+],
+[
+"ما عاصمة اليابان؟",
+[
+"طوكيو",
+"أوساكا",
+"كيوتو",
+"سيول"
+],
+0,
+"طوكيو عاصمة اليابان، وأوساكا وكيوتو مدينتان كبيرتان لكنهما ليستا العاصمة."
+],
+[
+"ما عاصمة مصر؟",
+[
+"القاهرة",
+"الإسكندرية",
+"الجيزة",
+"أسوان"
+],
+0,
+"القاهرة عاصمة مصر، والإسكندرية أكبر موانيها."
+],
+[
+"ما عاصمة السعودية؟",
+[
+"الرياض",
+"جدة",
+"مكة المكرمة",
+"الدمام"
+],
+0,
+"الرياض عاصمة السعودية، وجدة بوابتها على البحر الأحمر."
+],
+[
+"ما عاصمة المغرب؟",
+[
+"الرباط",
+"الدار البيضاء",
+"مراكش",
+"فاس"
+],
+0,
+"الرباط عاصمة المغرب، والدار البيضاء أكبر مدنه."
+],
+[
+"ما عاصمة ألمانيا؟",
+[
+"برلين",
+"ميونخ",
+"هامبورغ",
+"فرانكفورت"
+],
+0,
+"برلين عاصمة ألمانيا، وميونخ وهامبورغ مدن كبيرة لكن العاصمة برلين."
+],
+[
+"ما عاصمة كندا؟",
+[
+"أوتاوا",
+"تورونتو",
+"مونتريال",
+"فانكوفر"
+],
+0,
+"أوتاوا عاصمة كندا، وتورونتو أكبر مدنها."
+],
+[
+"ما عاصمة أستراليا؟",
+[
+"كانبرا",
+"سيدني",
+"ملبورن",
+"بيرث"
+],
+0,
+"كانبرا هي العاصمة، وسيدني وملبورن أكبر منها."
+],
+[
+"ما عاصمة تركيا؟",
+[
+"أنقرة",
+"إسطنبول",
+"إزمير",
+"بورصة"
+],
+0,
+"أنقرة عاصمة تركيا، وإسطنبول أكبر مدنها."
+],
+[
+"ما عاصمة البرازيل؟",
+[
+"برازيليا",
+"ريو دي جانيرو",
+"ساو باولو",
+"سلفادور"
+],
+0,
+"برازيليا بُنيت عاصمة عام 1960، وكانت ريو العاصمة قبلها."
+],
+[
+"ما عاصمة سلطنة عمان؟",
+[
+"مسقط",
+"صلالة",
+"صحار",
+"نزوى"
+],
+0,
+"مسقط عاصمة سلطنة عمان، وصلالة أكبر مدن الجنوب."
+],
+[
+"ما عاصمة الأردن؟",
+[
+"عمّان",
+"إربد",
+"الزرقاء",
+"العقبة"
+],
+0,
+"عمّان عاصمة الأردن، والعقبة ميناؤها على البحر الأحمر."
+],
+[
+"أي دولة تُعرف ببلاد الشمس المشرقة؟",
+[
+"اليابان",
+"الصين",
+"كوريا الجنوبية",
+"تايلاند"
+],
+0,
+"اليابان تُعرف ببلاد الشمس المشرقة لأنها في شرق آسيا حيث تشرق الشمس أولاً."
+],
+[
+"ما أطول نهر في أفريقيا؟",
+[
+"النيل",
+"الكونغو",
+"النيجر",
+"الزمبيزي"
+],
+0,
+"النيل أطول أنهار أفريقيا، وطوله نحو 6650 كم."
+],
+[
+"ما أكبر بحيرة في العالم؟",
+[
+"بحر قزوين",
+"بحيرة فيكتوريا",
+"بحيرة سوبيريور",
+"بحيرة بايكال"
+],
+0,
+"بحر قزوين أكبر مسطح مائي مغلق في العالم."
+],
+[
+"ما أصغر دولة عربية من حيث المساحة؟",
+[
+"البحرين",
+"لبنان",
+"قطر",
+"جيبوتي"
+],
+0,
+"البحرين أصغر دولة عربية مساحة، وهي جزيرة في الخليج."
+],
+[
+"أي دولة عربية تطل على البحر الأحمر وتقع في آسيا؟",
+[
+"اليمن",
+"ليبيا",
+"الجزائر",
+"موريتانيا"
+],
+0,
+"اليمن في جنوب الجزيرة العربية وتطل على البحر الأحمر وخليج عدن."
+],
+[
+"ما أعمق نقطة في محيطات العالم؟",
+[
+"خندق ماريانا",
+"خندق تونغا",
+"خندق جاوة",
+"خندق بورتوريكو"
+],
+0,
+"خندق ماريانا في المحيط الهادي أعمق نقطة في الأرض، نحو 11 كم."
+],
+[
+"أي دولة يمر بها خط الاستواء وعضو في جامعة الدول العربية؟",
+[
+"الصومال",
+"مصر",
+"اليمن",
+"عمان"
+],
+0,
+"خط الاستواء يمر بالصومال في القرن الأفريقي."
+],
+[
+"ما أكبر جزيرة في البحر المتوسط؟",
+[
+"صقلية",
+"قبرص",
+"سردينيا",
+"كريت"
+],
+0,
+"صقلية أكبر جزر البحر المتوسط، وهي منطقة إيطالية."
+],
+[
+"ما أعلى شلال في العالم؟",
+[
+"شلالات أنجل",
+"شلالات نياجرا",
+"شلالات فيكتوريا",
+"شلالات إجوازو"
+],
+0,
+"شلالات أنجل في فنزويلا أعلى شلال، نحو 979 متراً."
+],
+[
+"أي دولة تحيط بها دولة واحدة فقط؟",
+[
+"ليسوتو",
+"إسواتيني",
+"جيبوتي",
+"البحرين"
+],
+0,
+"ليسوتو دولة داخل جنوب أفريقيا ولا تطل على البحر."
+],
+[
+"أين تقع البتراء؟",
+[
+"الأردن",
+"لبنان",
+"سوريا",
+"مصر"
+],
+0,
+"البتراء في جنوب الأردن، ولبنان وسوريا ومصر بلدان أخرى."
+],
+[
+"أين تقع الأهرامات؟",
+[
+"مصر",
+"السودان",
+"المكسيك",
+"العراق"
+],
+0,
+"الأهرامات في الجيزة بمصر، وأهرامات السودان أصغر ومختلفة."
+],
+[
+"أين يوجد برج إيفل؟",
+[
+"فرنسا",
+"إيطاليا",
+"بلجيكا",
+"إسبانيا"
+],
+0,
+"برج إيفل في باريس، وباريس في فرنسا."
+],
+[
+"أين يوجد الكولوسيوم؟",
+[
+"إيطاليا",
+"اليونان",
+"تركيا",
+"إسبانيا"
+],
+0,
+"الكولوسيوم في روما بإيطاليا."
+],
+[
+"أين يوجد تاج محل؟",
+[
+"الهند",
+"باكستان",
+"بنغلاديش",
+"إيران"
+],
+0,
+"تاج محل في مدينة أغرا بالهند."
+],
+[
+"ما أكبر غابة مطيرة في العالم؟",
+[
+"الأمازون",
+"الكونغو",
+"بورنيو",
+"غينيا الجديدة"
+],
+0,
+"الأمازون أكبر غابة مطيرة، وتغطي حوض النهر في أمريكا الجنوبية."
+],
+[
+"ما عملة اليابان؟",
+[
+"الين",
+"اليوان",
+"الوون",
+"الروبية"
+],
+0,
+"الين عملة اليابان، واليوان صيني والوون كوري."
+],
+[
+"ما عملة السعودية؟",
+[
+"الريال",
+"الدينار",
+"الدرهم",
+"الجنيه"
+],
+0,
+"الريال عملة السعودية، والدينار والدرهم والجنيه عملات دول أخرى."
+],
+[
+"ما اللغة الأكثر تحدثاً كلغة أم في العالم؟",
+[
+"الصينية الماندرين",
+"الإنجليزية",
+"الإسبانية",
+"الهندية"
+],
+0,
+"الصينية الماندرين أكثر اللغات تحدثاً كلغة أم في العالم."
+],
+[
+"ما القارة الأكثر برودة؟",
+[
+"القارة القطبية الجنوبية",
+"آسيا",
+"أوروبا",
+"أمريكا الشمالية"
+],
+0,
+"القارة القطبية الجنوبية أبرد قارات الأرض."
+],
+[
+"أي دولة تشتهر بالساعات والبنوك؟",
+[
+"سويسرا",
+"النمسا",
+"السويد",
+"هولندا"
+],
+0,
+"سويسرا تشتهر بالساعات والبنوك، وعاصمتها برن."
+],
+[
+"أي دولة يشبه شكلها الحذاء؟",
+[
+"إيطاليا",
+"إسبانيا",
+"اليونان",
+"البرتغال"
+],
+0,
+"شكل إيطاليا مثل الحذاء في جنوب أوروبا."
+],
+[
+"في أي قارة يقع نهر الأمازون؟",
+[
+"أمريكا الجنوبية",
+"أفريقيا",
+"آسيا",
+"أمريكا الشمالية"
+],
+0,
+"نهر الأمازون في أمريكا الجنوبية ويصب في المحيط الأطلسي."
+],
+[
+"ما أخفض نقطة على سطح الأرض؟",
+[
+"البحر الميت",
+"وادي الموت",
+"بحر قزوين",
+"خليج المكسيك"
+],
+0,
+"البحر الميت أخفض نقطة على اليابسة، نحو 430 متراً تحت سطح البحر."
+],
+[
+"كم عدد الدول العربية؟",
+[
+"22",
+"18",
+"25",
+"20"
+],
+0,
+"عدد الدول العربية 22 دولة أعضاء في جامعة الدول العربية."
+],
+[
+"أين يوجد مقر الأمم المتحدة؟",
+[
+"نيويورك",
+"جنيف",
+"باريس",
+"فيينا"
+],
+0,
+"مقر الأمم المتحدة في نيويورك، وجنيف فيها مكاتب لا المقر."
+],
+[
+"أي من هذه الدول ليس لها سواحل؟",
+[
+"تشاد",
+"مصر",
+"تركيا",
+"البرازيل"
+],
+0,
+"تشاد دولة داخلية في وسط أفريقيا بلا سواحل."
+],
+[
+"ما أطول سور في العالم؟",
+[
+"سور الصين العظيم",
+"سور برلين",
+"سور هادريان",
+"سور المدينة"
+],
+0,
+"سور الصين العظيم أطول سور في العالم، والأسوار الأخرى أصغر بكثير."
+],
+[
+"أي مدينة تُعرف بمدينة القنوات؟",
+[
+"البندقية",
+"أمستردام",
+"سانت بطرسبرغ",
+"بروج"
+],
+0,
+"البندقية مبنية على قنوات داخل المدينة، ولذلك تُعرف بمدينة القنوات."
+],
+[
+"أي نهر يمر بسوريا والعراق معاً؟",
+[
+"الفرات",
+"النيل",
+"نهر الأردن",
+"الدانوب"
+],
+0,
+"الفرات يمر بتركيا وسوريا والعراق، أما النيل ففي أفريقيا."
+],
+[
+"ما أكبر دولة في العالم العربي بعدد السكان؟",
+[
+"مصر",
+"الجزائر",
+"السعودية",
+"العراق"
+],
+0,
+"مصر أكبر دولة عربية سكاناً، بنحو 110 ملايين نسمة."
+],
+[
+"أي دولة تقع في قارتين وتطل على البحر المتوسط؟",
+[
+"مصر",
+"تونس",
+"ليبيا",
+"السودان"
+],
+0,
+"مصر تقع في أفريقيا وآسيا معاً عبر سيناء وتطل على المتوسط."
+],
+[
+"ما اسم البحيرة المالحة الواقعة بين الأردن وفلسطين؟",
+[
+"البحر الميت",
+"بحيرة طبريا",
+"بحر الجليل",
+"بحيرة الحولة"
+],
+0,
+"البحر الميت بحيرة مالحة جداً تقع بين الأردن وفلسطين."
+],
+[
+"ما الدولة التي تقع شرق العراق؟",
+[
+"إيران",
+"الكويت",
+"سوريا",
+"الأردن"
+],
+0,
+"إيران شرق العراق، والكويت جنوبه وسوريا والأردن غربه."
+],
+[
+"ما المدينة التي تصل بين البحر الأحمر والبحر المتوسط عبر قناة؟",
+[
+"السويس",
+"بورسعيد",
+"الإسماعيلية",
+"الغردقة"
+],
+0,
+"السويس عند الطرف الشمالي للبحر الأحمر حيث تبدأ القناة."
+],
+[
+"ما أكبر مدينة في العالم العربي بعدد السكان؟",
+[
+"القاهرة",
+"بغداد",
+"الرياض",
+"الدار البيضاء"
+],
+0,
+"القاهرة أكبر مدينة عربية بعدد السكان."
+],
+[
+"أي جبال تفصل أوروبا عن آسيا؟",
+[
+"جبال الأورال",
+"جبال الألب",
+"جبال القوقاز",
+"جبال الكاربات"
+],
+0,
+"جبال الأورال في روسيا تفصل أوروبا عن آسيا."
+],
+[
+"ما النهر الذي يمر بمدينة لندن؟",
+[
+"التايمز",
+"السين",
+"الدانوب",
+"الراين"
+],
+0,
+"نهر التايمز يمر بلندن، والسين بباريس."
+],
+[
+"ما النهر الذي يمر بباريس؟",
+[
+"السين",
+"التايمز",
+"الراين",
+"الدانوب"
+],
+0,
+"نهر السين يمر بباريس، والتايمز بلندن."
+],
+[
+"ما النهر الذي يمر بفيينا وبودابست وبلغراد؟",
+[
+"الدانوب",
+"الراين",
+"الإلب",
+"الفولغا"
+],
+0,
+"الدانوب يمر بفيينا وبودابست وبلغراد حتى البحر الأسود."
+],
+[
+"ما أطول نهر في أوروبا؟",
+[
+"الفولغا",
+"الدانوب",
+"الراين",
+"الدنيبر"
+],
+0,
+"الفولغا أطول أنهار أوروبا ويصب في بحر قزوين."
+],
+[
+"أي دولة عربية تطل على المحيط الأطلسي والمتوسط معاً؟",
+[
+"المغرب",
+"تونس",
+"الجزائر",
+"ليبيا"
+],
+0,
+"المغرب يطل على المحيط الأطلسي غرباً والبحر المتوسط شمالاً."
+],
+[
+"ما اسم الجزيرة اليمنية الشهيرة في المحيط الهندي؟",
+[
+"سقطرى",
+"البحرين",
+"جزر القمر",
+"موريشيوس"
+],
+0,
+"سقطرى جزيرة يمنية في المحيط الهندي."
+]
 ];
 
 </script>
@@ -609,6 +1485,9 @@ window.GEOQ = [
     qtime: store.get('qtime', 15),
     src: store.get('src', 'geo'),
     notes: store.get('notes', null),
+    xp: store.get('xp', 0),
+    days: store.get('days', {}),
+    streak: store.get('streak', { n: 0, last: null }),
   };
 
   /* ============================= country data ============================= */
@@ -998,6 +1877,7 @@ window.GEOQ = [
       }
       const opts = shuffle([c.cap].concat(others));
       q.opts = opts; q.a = opts.indexOf(c.cap);
+      q.why = 'عاصمة ' + c.n + ' هي ' + c.cap + '.';
       if (seen[q.q]) continue;
       return q;
     }
@@ -1017,6 +1897,7 @@ window.GEOQ = [
       }
       const opts = shuffle([c.n].concat(others));
       q.opts = opts; q.a = opts.indexOf(c.n);
+      q.why = 'هذا علم ' + c.n + '.';
       if (seen[q.q]) continue;
       return q;
     }
@@ -1031,6 +1912,7 @@ window.GEOQ = [
       const others = shuffle(CONTINENTS.filter((k) => k !== c.k)).slice(0, 3);
       const opts = shuffle([c.k].concat(others));
       q.opts = opts; q.a = opts.indexOf(c.k);
+      q.why = 'تقع ' + c.n + ' في ' + c.k + '.';
       if (seen[q.q]) continue;
       return q;
     }
@@ -1042,7 +1924,7 @@ window.GEOQ = [
     if (!pool.length) return null;
     const raw = pick(pool);
     used[raw[0]] = 1;
-    const q = { q: raw[0], tag: 'جغرافيا', opts: raw[1].slice(), a: raw[2] };
+    const q = { q: raw[0], tag: 'جغرافيا', opts: raw[1].slice(), a: raw[2], why: raw[3] || ('الجواب: ' + raw[1][raw[2]] + '.') };
     if (seen[q.q]) return null;
     return q;
   }
@@ -1067,6 +1949,33 @@ window.GEOQ = [
       else q = continentQuestion(seen);
       if (!q) { guard++; i--; continue; }
       uniqPush(out, q, seen);
+    }
+    return out;
+  }
+
+  function explain(q, chosenIdx) {
+    const fact = q.why || ('الجواب الصحيح: ' + q.opts[q.a] + '.');
+    if (chosenIdx === undefined || chosenIdx < 0 || chosenIdx === q.a) return fact;
+    return '«' + q.opts[chosenIdx] + '» مو الجواب. ' + fact;
+  }
+
+  function buildDashQuestions(n) {
+    const out = [], seen = {}, used = {};
+    let guard = 0;
+    while (out.length < n && guard < 500) {
+      guard++;
+      const r = Math.random();
+      let q = r < 0.45 ? triviaQuestion(seen, used) : r < 0.75 ? capitalQuestion(seen) : flagQuestion(seen);
+      if (!q) continue;
+      if (q.opts.some(function (o) { return o.length > 14; })) continue;
+      seen[q.q] = 1;
+      out.push(q);
+    }
+    let g2 = 0;
+    while (out.length < n && g2 < 200) {
+      g2++;
+      const q = capitalQuestion(seen);
+      if (q) { seen[q.q] = 1; out.push(q); }
     }
     return out;
   }
@@ -1131,11 +2040,65 @@ window.GEOQ = [
     return qs;
   }
 
+  /* ============================= habit layer ============================= */
+  function dayKey(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function addXP(n) {
+    if (!n) return;
+    S.xp = (S.xp || 0) + n;
+    store.set('xp', S.xp);
+    const days = S.days || {};
+    const t = dayKey();
+    days[t] = (days[t] || 0) + n;
+    const keys = Object.keys(days).sort();
+    while (keys.length > 60) { delete days[keys.shift()]; }
+    S.days = days; store.set('days', days);
+    const st = S.streak || { n: 0, last: null };
+    if (st.last !== t) {
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      st.n = (st.last === dayKey(y)) ? (st.n || 0) + 1 : 1;
+      st.last = t;
+      S.streak = st; store.set('streak', st);
+    }
+  }
+  function refreshHabit() {
+    const st = S.streak || { n: 0 };
+    const sn = $('#streak-n'); if (sn) sn.textContent = String(st.n || 0);
+    const xn = $('#xp-n'); if (xn) xn.textContent = String(S.xp || 0);
+  }
+  function renderWeek() {
+    const box = $('#week-bars'); if (!box) return;
+    box.innerHTML = '';
+    const days = S.days || {};
+    const names = ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'];
+    let max = 1, total = 0;
+    const rows = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const k = dayKey(d);
+      const v = days[k] || 0;
+      total += v; if (v > max) max = v;
+      rows.push({ k: k, v: v, name: names[d.getDay()], today: i === 0 });
+    }
+    rows.forEach(function (r) {
+      const el = document.createElement('div');
+      el.className = 'wbar' + (r.today ? ' today' : '');
+      const h = Math.max(6, Math.round((r.v / max) * 130));
+      el.innerHTML = '<div class="v">' + (r.v || '') + '</div><div class="fill" style="height:' + h + 'px"></div><div class="d">' + r.name + '</div>';
+      box.appendChild(el);
+    });
+    const foot = $('#week-foot');
+    if (foot) foot.textContent = 'مجموع الأسبوع: ' + total + ' XP' + ((S.streak && S.streak.n) ? ' · ' + S.streak.n + ' يوم متتابع' : '');
+  }
+
   /* ============================= match ============================= */
   const M = {
     opp: null, qs: [], i: 0, ps: 0, os: 0,
     phase: 'idle', t0: 0, dur: 15000, raf: 0, pickIdx: -1, oppIdx: -1, oppAt: 0,
     resolved: false, nextTimer: 0, pollTimer: 0, lastNames: [],
+    lifeline: true, xpEarned: 0,
   };
 
   function opponentFor(c) {
@@ -1176,6 +2139,9 @@ window.GEOQ = [
     M.opp = opp; M.qs = questions; M.i = 0; M.ps = 0; M.os = 0;
     M.oppForm = rnd(-8, 8); M.oppShown = false;
     M.phase = 'q'; M.resolved = false;
+    M.lifeline = true; M.xpEarned = 0;
+    const lb = $('#btn-lifeline'); if (lb) { lb.disabled = false; lb.textContent = '✂ استبعاد خيار'; }
+    const fb0 = $('#fb'); if (fb0) fb0.hidden = true;
     setFlag($('#hud-opp-flag'), opp.code);
     $('#hud-opp-name').textContent = opp.name;
     $('#hud-opp-score').textContent = '0';
@@ -1207,6 +2173,8 @@ window.GEOQ = [
       b.addEventListener('click', () => onPick(i));
       opts.appendChild(b);
     });
+    const fbEl = $('#fb');
+    if (fbEl) fbEl.hidden = true;
     const bub = $('#opp-bubble');
     bub.hidden = false;
     $('#opp-bubble-txt').textContent = M.opp.name + ' يفكر';
@@ -1305,6 +2273,9 @@ window.GEOQ = [
     if (M.pickIdx === q.a) {
       const pts = 100 + Math.round(60 * (left / M.dur));
       M.ps += pts;
+      M.lastPts = pts;
+      M.xpEarned += 10;
+      addXP(10);
       $('#hud-me-score').textContent = String(M.ps);
       toast('+' + pts);
       sfx.correct();
@@ -1315,11 +2286,31 @@ window.GEOQ = [
       M.os += 100 + Math.round(60 * rnd(0.25, 0.85));
       $('#hud-opp-score').textContent = String(M.os);
     }
-    M.nextTimer = setTimeout(() => {
-      M.i++;
-      if (M.i >= M.qs.length) endMatch();
-      else renderQuestion();
-    }, 2100);
+    const ok = M.pickIdx === q.a;
+    const line = $('#fb-line');
+    if (ok) {
+      line.textContent = 'صح! ' + (M.lastPts ? '+' + M.lastPts + ' نقطة' : '');
+      line.className = 'fb-line';
+    } else if (M.pickIdx >= 0) {
+      line.textContent = '«' + q.opts[M.pickIdx] + '» مو الجواب — الصحيح: ' + q.opts[q.a];
+      line.className = 'fb-line bad';
+    } else {
+      line.textContent = 'انتهى الوقت — الصحيح: ' + q.opts[q.a];
+      line.className = 'fb-line bad';
+    }
+    const why = $('#fb-why');
+    why.textContent = explain(q, M.pickIdx);
+    why.hidden = true;
+    $('#fb-why-btn').hidden = false;
+    $('#fb').hidden = false;
+    $('#fb-next').textContent = (M.i + 1 >= M.qs.length) ? 'النتيجة' : 'التالي';
+    M.nextTimer = 0;
+  }
+
+  function nextQuestion() {
+    M.i++;
+    if (M.i >= M.qs.length) endMatch();
+    else renderQuestion();
   }
 
   function toast(txt) {
@@ -1347,7 +2338,177 @@ window.GEOQ = [
     $('#res-name').textContent = M.opp.name;
     $('#sb-me').className = 'sb' + (win && !tie ? ' win' : '');
     $('#sb-opp').className = 'sb' + (!win && !tie ? ' win' : '');
+    $('#res-xp').textContent = '+' + M.xpEarned + ' XP';
     if (win && !tie) sfx.win(); else if (!tie) sfx.lose();
+    refreshHabit();
+    show('result');
+  }
+
+
+  /* ============================= lane dash ============================= */
+  const D = {
+    opp: null, qs: [], i: 0, score: 0, os: 0, hearts: 3,
+    phase: 'idle', t0: 0, dur: 9000, raf: 0, xp: 0,
+    correctLane: 0, laneOpts: [], oppForm: 0,
+  };
+
+  function renderHearts() {
+    const h = $('#dash-hearts');
+    h.innerHTML = '';
+    for (let i = 0; i < 3; i++) {
+      const sp = document.createElement('span');
+      sp.textContent = '❤️';
+      if (i >= D.hearts) sp.className = 'lost';
+      h.appendChild(sp);
+    }
+  }
+
+  function startDash(opp, questions) {
+    D.opp = opp; D.qs = questions; D.i = 0; D.score = 0; D.os = 0; D.hearts = 3; D.xp = 0;
+    D.oppForm = rnd(-8, 8);
+    $('#dash-score').textContent = '0';
+    $('#dash-opp-score').textContent = '0';
+    setFlag($('#dash-opp-flag'), opp.code);
+    renderHearts();
+    show('dash');
+    renderDash();
+  }
+
+  function renderDash() {
+    const q = D.qs[D.i];
+    if (!q) return endDash();
+    D.phase = 'q';
+    D.t0 = performance.now();
+    D.dur = Math.max(6500, Math.round(S.qtime * 1000 * 0.62));
+    $('#dash-fb').hidden = true;
+    $('#dash-qidx').textContent = (D.i + 1) + '/' + D.qs.length;
+    $('#dash-qtext').innerHTML = (q.big ? '<span style="font-size:1.35em;vertical-align:-4px">' + q.big + '</span> ' : '') + escapeHtml(q.q);
+    const wrongs = shuffle(q.opts.map(function (_, i) { return i; }).filter(function (i) { return i !== q.a; })).slice(0, 2);
+    const idxs = shuffle([q.a].concat(wrongs));
+    D.correctLane = idxs.indexOf(q.a);
+    D.laneOpts = idxs.map(function (i) { return q.opts[i]; });
+    const track = $('#track');
+    track.innerHTML = '';
+    D.laneOpts.forEach(function (o, i) {
+      const lane = document.createElement('div');
+      lane.className = 'lane';
+      lane.innerHTML = '<button class="gate" type="button">' + escapeHtml(o) + '</button><div class="runner">🏃</div><div class="rock">🪨</div>';
+      lane.querySelector('.gate').addEventListener('click', function () { pickLane(i); });
+      track.appendChild(lane);
+      if (i === 1) lane.querySelector('.runner').style.opacity = '1';
+    });
+    tickDash();
+  }
+
+  function tickDash() {
+    cancelAnimationFrame(D.raf);
+    const loop = function () {
+      if (D.phase !== 'q') return;
+      const left = Math.max(0, D.dur - (performance.now() - D.t0));
+      const fill = $('#dash-timerfill');
+      if (fill) {
+        fill.style.width = ((left / D.dur) * 100).toFixed(1) + '%';
+        const bar = $('#dash-timerbar');
+        if (bar) bar.className = 'timerbar' + (left / D.dur < 0.25 ? ' danger' : left / D.dur < 0.5 ? ' warn' : '');
+      }
+      if (left <= 0) { missLane(); return; }
+      D.raf = requestAnimationFrame(loop);
+    };
+    D.raf = requestAnimationFrame(loop);
+  }
+
+  function oppScoresDash() {
+    const skill = clamp(S.acc + (D.oppForm || 0), 25, 97);
+    if (Math.random() * 100 < skill) {
+      D.os += 100 + Math.round(60 * rnd(0.25, 0.85));
+      $('#dash-opp-score').textContent = String(D.os);
+    }
+  }
+
+  function pickLane(i) {
+    if (D.phase !== 'q') return;
+    D.phase = 'res';
+    cancelAnimationFrame(D.raf);
+    const q = D.qs[D.i];
+    const lanes = document.querySelectorAll('#track .lane');
+    lanes.forEach(function (l) { l.querySelector('.gate').classList.add('gone'); });
+    const chosen = lanes[i];
+    const runner = chosen.querySelector('.runner');
+    if (i === D.correctLane) {
+      chosen.classList.add('good');
+      runner.style.opacity = '1';
+      runner.classList.add('up');
+      const left = Math.max(0, D.dur - (performance.now() - D.t0));
+      const pts = 100 + Math.round(50 * (left / D.dur));
+      D.score += pts; D.xp += 12; addXP(12);
+      $('#dash-score').textContent = String(D.score);
+      sfx.correct();
+      oppScoresDash();
+      setTimeout(function () {
+        D.i++;
+        if (D.i >= D.qs.length) endDash(); else renderDash();
+      }, 850);
+    } else {
+      chosen.classList.add('bad');
+      runner.style.opacity = '1';
+      D.hearts--;
+      renderHearts();
+      sfx.wrong();
+      oppScoresDash();
+      showDashFeedback(q, i);
+    }
+  }
+
+  function missLane() {
+    if (D.phase !== 'q') return;
+    D.phase = 'res';
+    cancelAnimationFrame(D.raf);
+    const q = D.qs[D.i];
+    const lanes = document.querySelectorAll('#track .lane');
+    lanes.forEach(function (l) { l.querySelector('.gate').classList.add('gone'); });
+    lanes[D.correctLane].classList.add('good');
+    D.hearts--;
+    renderHearts();
+    sfx.wrong();
+    oppScoresDash();
+    showDashFeedback(q, -1);
+  }
+
+  function showDashFeedback(q, chosenIdx) {
+    const line = $('#dash-fb-line');
+    line.textContent = chosenIdx < 0
+      ? 'انتهى الوقت — الصحيح: ' + q.opts[q.a]
+      : '«' + q.opts[chosenIdx] + '» مو الجواب — الصحيح: ' + q.opts[q.a];
+    line.className = 'fb-line bad';
+    $('#dash-fb-why').textContent = explain(q, chosenIdx);
+    $('#dash-continue').textContent = D.hearts <= 0 ? 'النتيجة' : 'متابعة';
+    $('#dash-fb').hidden = false;
+  }
+
+  function dashContinue() {
+    $('#dash-fb').hidden = true;
+    if (D.hearts <= 0) return endDash();
+    D.i++;
+    if (D.i >= D.qs.length) return endDash();
+    renderDash();
+  }
+
+  function endDash() {
+    D.phase = 'end';
+    cancelAnimationFrame(D.raf);
+    const win = D.score > D.os, tie = D.score === D.os;
+    $('#res-emoji').textContent = tie ? '🤝' : win ? '🏆' : '😤';
+    $('#res-title').textContent = tie ? 'تعادل!' : win ? 'فزت!' : 'خسرت…';
+    $('#res-sub').textContent = 'مسار الجري · ' + (tie ? 'مستوى متقارب مع ' : win ? 'غلبت ' : 'غلّبك ') + D.opp.name + ' من ' + D.opp.country;
+    $('#res-me').textContent = String(D.score);
+    $('#res-opp').textContent = String(D.os);
+    setFlag($('#res-flag'), D.opp.code);
+    $('#res-name').textContent = D.opp.name;
+    $('#sb-me').className = 'sb' + (win && !tie ? ' win' : '');
+    $('#sb-opp').className = 'sb' + (!win && !tie ? ' win' : '');
+    $('#res-xp').textContent = '+' + D.xp + ' XP';
+    if (win && !tie) sfx.win(); else if (!tie) sfx.lose();
+    refreshHabit();
     show('result');
   }
 
@@ -1366,6 +2527,7 @@ window.GEOQ = [
     const pill = $('#notes-count');
     pill.textContent = String(n);
     pill.hidden = n === 0;
+    refreshHabit();
   }
 
   function startGlobe() {
@@ -1384,6 +2546,30 @@ window.GEOQ = [
     return qs;
   }
 
+  function playNowDash() {
+    let qs = null;
+    if (S.src === 'notes' && S.notes && S.notes.items && S.notes.items.length >= 4) {
+      qs = shuffle(S.notes.items.filter(function (q) { return q.opts.every(function (o) { return o.length <= 16; }); }));
+      qs = qs.slice(0, S.qcount);
+    }
+    if (!qs || qs.length < 3) qs = buildDashQuestions(S.qcount);
+    return qs;
+  }
+
+  function useLifeline() {
+    if (!M.lifeline || M.phase !== 'q') return;
+    const q = M.qs[M.i];
+    const btns = Array.prototype.slice.call(document.querySelectorAll('#opts .opt'));
+    const wrongs = btns.map(function (_, i) { return i; }).filter(function (i) { return i !== q.a && !btns[i].classList.contains('gone'); });
+    if (!wrongs.length) return;
+    btns[pick(wrongs)].classList.add('gone');
+    M.lifeline = false;
+    const lb = $('#btn-lifeline');
+    lb.disabled = true;
+    lb.textContent = 'استُخدم';
+    sfx.tap();
+  }
+
   /* ============================= wiring ============================= */
   function wire() {
     $('#btn-play').addEventListener('click', () => { sfx.tap(); startGlobe(); });
@@ -1394,6 +2580,23 @@ window.GEOQ = [
       const opp = M.pendingOpp || { name: 'لاعب', code: 'IQ', country: 'العراق', flag: flagOf('IQ'), acc: S.acc };
       startMatch(opp, playNow());
     });
+    $('#btn-dash').addEventListener('click', () => {
+      sfx.tap();
+      const opp = M.pendingOpp || { name: 'لاعب', code: 'IQ', country: 'العراق', flag: flagOf('IQ'), acc: S.acc };
+      startDash(opp, playNowDash());
+    });
+    $('#btn-lifeline').addEventListener('click', useLifeline);
+    $('#fb-why-btn').addEventListener('click', () => {
+      const w = $('#fb-why');
+      w.hidden = !w.hidden;
+      $('#fb-why-btn').textContent = w.hidden ? 'لماذا؟' : 'إخفاء';
+      sfx.tap();
+    });
+    $('#fb-next').addEventListener('click', () => { sfx.tap(); nextQuestion(); });
+    $('#dash-continue').addEventListener('click', () => { sfx.tap(); dashContinue(); });
+    $('#dash-quit').addEventListener('click', () => { sfx.tap(); show('home'); });
+    $('#btn-week').addEventListener('click', () => { sfx.tap(); renderWeek(); show('week'); });
+    $('#week-back').addEventListener('click', () => { sfx.tap(); show('home'); });
     $('#btn-again').addEventListener('click', () => { sfx.tap(); startGlobe(); });
     $('#btn-rematch').addEventListener('click', () => { sfx.tap(); startMatch(M.opp, playNow()); });
     $('#btn-home').addEventListener('click', () => { sfx.tap(); show('home'); });
@@ -1493,10 +2696,26 @@ window.GEOQ = [
   syncSettings();
   refreshHome();
   startHomeGlobe();
+  refreshHabit();
   // dev/deep links: #globe, #match, #result
   try {
     const h = (location.hash || '').replace('#', '');
     if (h === 'globe') { startGlobe(); }
+    else if (h === 'dash') {
+      const c = PLAYABLE.filter(function (x) { return x.c === 'CN'; })[0] || PLAYABLE[0];
+      M.pendingOpp = opponentFor(c);
+      startDash(M.pendingOpp, buildDashQuestions(8));
+    }
+    else if (h === 'fork') {
+      const c = PLAYABLE.filter(function (x) { return x.c === 'CN'; })[0] || PLAYABLE[0];
+      startGlobe();
+      setTimeout(function () {
+        showOpp(c);
+        const card = $('#opp-card');
+        card.style.transition = 'none';
+        card.classList.add('in');
+      }, 300);
+    }
     else if (h === 'match') {
       const c = PLAYABLE.filter(function (x) { return x.c === 'CN'; })[0] || PLAYABLE[0];
       M.pendingOpp = opponentFor(c);
@@ -1513,4 +2732,4 @@ window.GEOQ = [
 
 </script>
 </body>
-  </html>
+</html>
