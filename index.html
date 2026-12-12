@@ -1734,7 +1734,8 @@ window.PACK = [
 (function () {
   const CDN = 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
   let loading = false, ready = false, failed = false;
-  let renderer, scene, camera, road, roadTex, grassTex, kerbL, kerbR, hero, heroParts = {}, obstacles = [], props = [], coins = [];
+  let renderer, scene, camera, road, roadTex, grassTex, kerbL, kerbR, hero, heroParts = {};
+  let obstacles = [], coins = [], bld = [], bMesh, treeData = [], trunkMesh, leafMesh, dummy;
   let laneX = [-2.6, 0, 2.6], lane = 1, targetX = 0, speed = 26, clock = 0, raf = 0;
   let fpsAvg = 0, frames = 0, lastT = 0;
 
@@ -1750,7 +1751,7 @@ window.PACK = [
     document.head.appendChild(s);
   }
 
-  function stripeTexture(lanes) {
+  function stripeTexture() {
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const g = c.getContext('2d');
@@ -1765,13 +1766,12 @@ window.PACK = [
     return t;
   }
 
-
   function grassTexture() {
     const c = document.createElement('canvas');
     c.width = 64; c.height = 64;
     const g = c.getContext('2d');
-    g.fillStyle = '#86cf9c'; g.fillRect(0, 0, 64, 64);
-    g.fillStyle = '#93dba8';
+    g.fillStyle = '#83cf9a'; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = '#8fdaa6';
     for (let y = 0; y < 64; y += 16) g.fillRect(0, y, 64, 8);
     const t = new THREE.CanvasTexture(c);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -1779,13 +1779,16 @@ window.PACK = [
     return t;
   }
 
-  function facadeTexture(base, win) {
+  // white facade so per-instance colour drives the hue; windows read as soft glass
+  function facadeTexture() {
     const c = document.createElement('canvas');
     c.width = 64; c.height = 64;
     const g = c.getContext('2d');
-    g.fillStyle = base; g.fillRect(0, 0, 64, 64);
-    g.fillStyle = win;
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = 'rgba(96,96,160,.20)';
     for (let y = 9; y < 58; y += 16) for (let x = 7; x < 58; x += 16) g.fillRect(x, y, 9, 10);
+    g.fillStyle = 'rgba(96,96,160,.10)';
+    g.fillRect(0, 58, 64, 6);
     const t = new THREE.CanvasTexture(c);
     return t;
   }
@@ -1795,12 +1798,14 @@ window.PACK = [
     c.width = 8; c.height = 256;
     const g = c.getContext('2d');
     const grd = g.createLinearGradient(0, 0, 0, 256);
-    grd.addColorStop(0, '#9dc0ff');
-    grd.addColorStop(0.5, '#cfe0ff');
+    grd.addColorStop(0, '#93baff');
+    grd.addColorStop(0.45, '#c8dcff');
     grd.addColorStop(1, '#eef4ff');
     g.fillStyle = grd; g.fillRect(0, 0, 8, 256);
     return new THREE.CanvasTexture(c);
   }
+
+  const PAL = [0xa8e6cf, 0xffd3b6, 0xd5c6ff, 0xfff0b8, 0xb8e0ff, 0xffc2d1];
 
   function build() {
     const host = document.getElementById('run3d');
@@ -1812,23 +1817,24 @@ window.PACK = [
 
     scene = new THREE.Scene();
     scene.background = skyTexture();
-    scene.fog = new THREE.Fog(0xdbe8ff, 44, 120);
+    scene.fog = new THREE.Fog(0xdbe8ff, 50, 128);
     camera = new THREE.PerspectiveCamera(58, w / h, 0.1, 340);
     camera.position.set(0, 4.6, 10.5);
     camera.lookAt(0, 1.5, -14);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xd6e6ff, 0.58));
-    const dir = new THREE.DirectionalLight(0xffffff, 0.34);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xd6e6ff, 0.82));
+    const dir = new THREE.DirectionalLight(0xffffff, 0.3);
     dir.position.set(6, 12, 4);
     scene.add(dir);
+
+    dummy = new THREE.Object3D();
 
     roadTex = stripeTexture();
     grassTex = grassTexture();
     const grass = new THREE.Mesh(new THREE.PlaneGeometry(420, 460), new THREE.MeshBasicMaterial({ map: grassTex }));
     grass.rotation.x = -Math.PI / 2; grass.position.set(0, -0.05, -200); scene.add(grass);
-    const roadGeo = new THREE.PlaneGeometry(11, 220);
-    const roadMat = new THREE.MeshBasicMaterial({ map: roadTex });
-    road = new THREE.Mesh(roadGeo, roadMat);
+
+    road = new THREE.Mesh(new THREE.PlaneGeometry(11, 220), new THREE.MeshBasicMaterial({ map: roadTex }));
     road.rotation.x = -Math.PI / 2;
     road.position.set(0, 0, -100);
     scene.add(road);
@@ -1839,33 +1845,59 @@ window.PACK = [
     kerbR = new THREE.Mesh(kerbGeo, kerbMat); kerbR.position.set(5.7, 0.25, -100);
     scene.add(kerbL); scene.add(kerbR);
 
-    // two rows of pastel buildings on each verge, recycled toward the camera
-    const propGeo = new THREE.BoxGeometry(1, 1, 1);
-    const pal = [['#a8e6cf', '#74bd9c'], ['#ffd3b6', '#e2a077'], ['#d5c6ff', '#9f8ad8'],
-                 ['#fff0b8', '#dcc262'], ['#b8e0ff', '#87b6da'], ['#ffc2d1', '#dd95ab']];
-    const faces = pal.map(function (p) { return facadeTexture(p[0], p[1]); });
-    const roofMat = new THREE.MeshLambertMaterial({ color: 0xf3f0ff });
-    function building(side, row, z, span) {
-      const near = row === 0;
-      const h = near ? 3 + Math.random() * 4.5 : 6 + Math.random() * 7;
-      const w = near ? 1.9 + Math.random() * 1.7 : 2.6 + Math.random() * 2.6;
-      const d = near ? 1.9 + Math.random() * 1.7 : 2.6 + Math.random() * 2.6;
-      const g = new THREE.Group();
-      const body = new THREE.Mesh(propGeo, new THREE.MeshLambertMaterial({ map: faces[Math.floor(Math.random() * faces.length)] }));
-      body.scale.set(w, h, d); body.position.y = h / 2; g.add(body);
-      if (near) {
-        const roof = new THREE.Mesh(propGeo, roofMat);
-        roof.scale.set(w + 0.35, 0.3, d + 0.35); roof.position.y = h + 0.15; g.add(roof);
-      }
-      g.position.set(side * (near ? 7.7 + Math.random() * 1.5 : 12.4 + Math.random() * 4.2), 0, z);
-      g.userData.span = span;
-      scene.add(g); props.push(g);
+    // ---- two rows of pastel buildings on each verge (one instanced draw) ----
+    bld = [];
+    function addBuilding(side, near, z, span) {
+      const hh = near ? 2.5 + Math.random() * 3.2 : 4.6 + Math.random() * 6.4;
+      const ww = near ? 1.8 + Math.random() * 1.6 : 2.4 + Math.random() * 2.4;
+      bld.push({
+        x: side * (near ? 8.5 + Math.random() * 1.7 : 12.8 + Math.random() * 4.4),
+        y: hh / 2, z: z, w: ww, h: hh, d: ww * (0.85 + Math.random() * 0.5),
+        span: span, c: PAL[Math.floor(Math.random() * PAL.length)]
+      });
     }
     for (const side of [-1, 1]) {
-      for (let i = 0; i < 14; i++) building(side, 0, -6 - i * 8 - Math.random() * 2.5, 14 * 8);
-      for (let i = 0; i < 10; i++) building(side, 1, -10 - i * 11 - Math.random() * 4, 10 * 11);
+      for (let i = 0; i < 14; i++) addBuilding(side, true, -6 - i * 8 - Math.random() * 2, 112);
+      for (let i = 0; i < 10; i++) addBuilding(side, false, -10 - i * 11 - Math.random() * 3, 110);
     }
+    bMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshLambertMaterial({ map: facadeTexture() }), bld.length);
+    bMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    const col = new THREE.Color();
+    bld.forEach(function (b, i) {
+      bMesh.setColorAt(i, col.setHex(b.c));
+      dummy.position.set(b.x, b.y, b.z); dummy.scale.set(b.w, b.h, b.d);
+      dummy.updateMatrix(); bMesh.setMatrixAt(i, dummy.matrix);
+    });
+    bMesh.instanceColor.needsUpdate = true;
+    scene.add(bMesh);
 
+    // ---- trees in two rows (two instanced draws) ----
+    treeData = [];
+    function addTree(side, x, z, span, shade) {
+      treeData.push({ x: side * x, z: z, span: span, s: 0.9 + Math.random() * 0.5, c: shade ? 0x5fc98a : 0x77d9a0 });
+    }
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 12; i++) addTree(side, 6.6 + Math.random() * 0.6, -4 - i * 10 - Math.random() * 3, 120, i % 2 === 0);
+      for (let i = 0; i < 8; i++) addTree(side, 10.2 + Math.random() * 1.6, -8 - i * 15 - Math.random() * 5, 120, i % 2 === 1);
+    }
+    trunkMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.13, 0.16, 1, 6),
+      new THREE.MeshLambertMaterial({ color: 0xa97b5a }), treeData.length);
+    leafMesh = new THREE.InstancedMesh(new THREE.ConeGeometry(0.68, 1.8, 7),
+      new THREE.MeshLambertMaterial({ color: 0xffffff }), treeData.length);
+    trunkMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    leafMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    treeData.forEach(function (t, i) {
+      leafMesh.setColorAt(i, col.setHex(t.c));
+      dummy.position.set(t.x, 0.5 * t.s, t.z); dummy.scale.set(t.s, t.s, t.s);
+      dummy.updateMatrix(); trunkMesh.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(t.x, 1.6 * t.s, t.z);
+      dummy.updateMatrix(); leafMesh.setMatrixAt(i, dummy.matrix);
+    });
+    leafMesh.instanceColor.needsUpdate = true;
+    scene.add(trunkMesh); scene.add(leafMesh);
+
+    // ---- mascot ----
     hero = new THREE.Group();
     const skin = new THREE.MeshLambertMaterial({ color: 0x8b7bf0 });
     const belly = new THREE.MeshLambertMaterial({ color: 0xb6a9ff });
@@ -1901,27 +1933,7 @@ window.PACK = [
     hero.scale.setScalar(1.05);
     scene.add(hero);
 
-    // trees in two rows on the verges
-    const trunkMat = new THREE.MeshLambertMaterial({ color: 0xa97b5a });
-    const leafMat = new THREE.MeshLambertMaterial({ color: 0x5fc98a });
-    const leafMat2 = new THREE.MeshLambertMaterial({ color: 0x74d99b });
-    function tree(side, x, z, span, s2) {
-      const g = new THREE.Group();
-      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 1, 6), trunkMat);
-      tr.position.y = 0.5; g.add(tr);
-      const lf = new THREE.Mesh(new THREE.ConeGeometry(0.66, 1.7, 7), s2 ? leafMat2 : leafMat);
-      lf.position.y = 1.6; g.add(lf);
-      g.position.set(side * x, 0, z);
-      g.scale.setScalar(0.9 + Math.random() * 0.5);
-      g.userData.span = span;
-      scene.add(g); props.push(g);
-    }
-    for (const side of [-1, 1]) {
-      for (let i = 0; i < 12; i++) tree(side, 6.5 + Math.random() * 0.5, -4 - i * 10 - Math.random() * 3, 120, i % 2 === 0);
-      for (let i = 0; i < 8; i++) tree(side, 10.4 + Math.random() * 1.4, -8 - i * 15 - Math.random() * 5, 120, i % 2 === 1);
-    }
-
-    // coins down the lanes
+    // ---- coins down the lanes ----
     const coinGeo = new THREE.TorusGeometry(0.2, 0.08, 8, 14);
     const coinMat = new THREE.MeshLambertMaterial({ color: 0xffcc33 });
     for (let i = 0; i < 18; i++) {
@@ -1955,10 +1967,30 @@ window.PACK = [
 
     roadTex.offset.y -= dt * 1.35;
     grassTex.offset.y -= dt * 1.7;
-    for (const p of props) {
-      p.position.z += speed * dt;
-      if (p.position.z > 12) p.position.z -= p.userData.span;
+
+    for (let i = 0; i < bld.length; i++) {
+      const b = bld[i];
+      b.z += speed * dt;
+      if (b.z > 12) b.z -= b.span;
+      dummy.position.set(b.x, b.y, b.z);
+      dummy.scale.set(b.w, b.h, b.d);
+      dummy.updateMatrix();
+      bMesh.setMatrixAt(i, dummy.matrix);
     }
+    bMesh.instanceMatrix.needsUpdate = true;
+
+    for (let i = 0; i < treeData.length; i++) {
+      const t = treeData[i];
+      t.z += speed * dt;
+      if (t.z > 12) t.z -= t.span;
+      dummy.position.set(t.x, 0.5 * t.s, t.z); dummy.scale.set(t.s, t.s, t.s);
+      dummy.updateMatrix(); trunkMesh.setMatrixAt(i, dummy.matrix);
+      dummy.position.set(t.x, 1.6 * t.s, t.z);
+      dummy.updateMatrix(); leafMesh.setMatrixAt(i, dummy.matrix);
+    }
+    trunkMesh.instanceMatrix.needsUpdate = true;
+    leafMesh.instanceMatrix.needsUpdate = true;
+
     for (const o of obstacles) {
       o.position.z += speed * dt;
       if (o.position.z > 5) { o.position.z -= 66; o.position.x = laneX[Math.floor(Math.random() * 3)]; }
