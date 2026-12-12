@@ -1529,7 +1529,7 @@ window.PACK = [
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const g = c.getContext('2d');
-    g.fillStyle = '#b9c8e2'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#8ea4c6'; g.fillRect(0, 0, 256, 256);
     g.fillStyle = '#eef4ff';
     for (let y = 0; y < 256; y += 64) g.fillRect(0, y, 256, 34);
     g.fillStyle = '#ffffff';
@@ -1549,18 +1549,18 @@ window.PACK = [
     host.appendChild(renderer.domElement);
 
     scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xdfeaff, 28, 78);
+    scene.fog = new THREE.Fog(0xcfe0ff, 34, 105);
     camera = new THREE.PerspectiveCamera(58, w / h, 0.1, 260);
     camera.position.set(0, 4.6, 10.5);
     camera.lookAt(0, 1.5, -14);
 
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x8fa6c9, 1.15));
-    const dir = new THREE.DirectionalLight(0xffffff, 0.75);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8fa6c9, 0.85));
+    const dir = new THREE.DirectionalLight(0xffffff, 0.42);
     dir.position.set(6, 12, 4);
     scene.add(dir);
 
     roadTex = stripeTexture();
-    const grass = new THREE.Mesh(new THREE.PlaneGeometry(220, 240), new THREE.MeshLambertMaterial({ color: 0x9fdcb6 }));
+    const grass = new THREE.Mesh(new THREE.PlaneGeometry(220, 240), new THREE.MeshLambertMaterial({ color: 0x8fd3a8 }));
     grass.rotation.x = -Math.PI / 2; grass.position.set(0, -0.05, -100); scene.add(grass);
     const roadGeo = new THREE.PlaneGeometry(11, 220);
     const roadMat = new THREE.MeshLambertMaterial({ map: roadTex });
