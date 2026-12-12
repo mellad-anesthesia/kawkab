@@ -1993,7 +1993,7 @@ window.PACK = [
       if (!host) return;
       host.classList.add('on');
       if (ready) { K3D.resize(); return; }
-      load(function () { try { build(); } catch (e) { failed = true; host.classList.remove('on'); } });
+      load(function () { try { build(); } catch (e) { failed = true; window.__k3dErr = (e && e.message) + ' @ ' + String(e && e.stack).split('\n').slice(1, 3).join(' | '); host.classList.remove('on'); } });
     },
     stop: function () {
       const host = document.getElementById('run3d');
