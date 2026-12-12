@@ -127,6 +127,8 @@ h1{margin:0;font-size:clamp(38px,7.6vw,62px);font-weight:800;letter-spacing:-.5p
   background:var(--paper);border:2.5px solid var(--ink);border-radius:8px;padding:0 5px;line-height:1.5}
 .flagcode.lg{font-size:26px;padding:2px 12px;border-radius:14px}
 .fl{line-height:1}
+.flimg{height:1.05em;width:auto;border-radius:3px;vertical-align:-.14em;box-shadow:0 0 0 1px rgba(42,42,92,.28)}
+.flimg.bigfl{height:1.3em;vertical-align:-.22em;margin-inline-end:8px;border-radius:5px}
 .hud-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:14ch;color:var(--ink2)}
 .hud-me .hud-name{color:var(--teal-d)}
 .hud-score{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
@@ -271,8 +273,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .hill{position:absolute;left:-14%;right:-14%;bottom:33%;height:26%;border-radius:50% 50% 0 0/70% 70% 0 0;
   background:linear-gradient(180deg,#BFE9D2,#8FD8B4)}
 .cloud{display:none}
-.road{position:absolute;left:-46%;right:-46%;bottom:-16%;height:118%;perspective:330px;perspective-origin:50% 0}
-.road-floor{position:absolute;inset:0;transform-origin:50% 100%;transform:rotateX(71deg);
+.road{position:absolute;left:-52%;right:-52%;bottom:-26%;height:158%;perspective:330px;perspective-origin:50% 0}
+.road-floor{position:absolute;inset:0;overflow:hidden;transform-origin:50% 100%;transform:rotateX(71deg);
   background:repeating-linear-gradient(180deg,rgba(255,255,255,.92) 0 14px,#D5E6FF 14px 46px);
   animation:rush .72s linear infinite;border-radius:34% 34% 0 0/10% 10% 0 0}
 @keyframes rush{from{background-position-y:0}to{background-position-y:46px}}
@@ -282,11 +284,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .dashline.d1{left:33.33%}
 .dashline.d2{left:66.66%}
 .rocks{position:absolute;inset:0}
-.rock{position:absolute;top:-14%;width:52px;height:44px;margin-left:-26px;
+.rock{position:absolute;top:0;width:52px;height:44px;margin-left:-26px;
   border-radius:48% 52% 42% 58%/52% 46% 54% 48%;
   background:radial-gradient(circle at 34% 28%,#D2B49B,#9C7B62);border:2.5px solid rgba(42,42,92,.55);
   box-shadow:0 6px 0 rgba(42,42,92,.15);animation:rockRush 1.6s linear infinite}
-@keyframes rockRush{from{transform:translateY(0) scale(.5)}to{transform:translateY(155%) scale(1.45)}}
+@keyframes rockRush{from{transform:translateY(0)}to{transform:translateY(190%)}}
 
 /* ---- answer gates, one above each lane ---- */
 .gates{position:absolute;left:0;right:0;top:5%;height:33%;z-index:4}
@@ -1506,8 +1508,25 @@ window.GEOQ = [
     } catch (e) { return true; }
   })();
   function flagHTML(code) {
+    const cc = String(code || '').toLowerCase();
     if (EMOJI_OK) return '<span class="fl">' + flagOf(code) + '</span>';
-    return '<span class="flagcode">' + String(code || '').toUpperCase() + '</span>';
+    if (!/^[a-z]{2}$/.test(cc)) return '<span class="flagcode">' + String(code || '').toUpperCase() + '</span>';
+    return '<img class="flimg" alt="' + cc.toUpperCase() + '" src="https://flagcdn.com/w80/' + cc + '.png">';
+  }
+  function flagEmojiToCode(s) {
+    const m = Array.from(String(s || '')).map(function (ch) { return ch.codePointAt(0); });
+    if (m.length === 2 && m[0] >= 0x1F1E6 && m[0] <= 0x1F1FF && m[1] >= 0x1F1E6 && m[1] <= 0x1F1FF) {
+      return String.fromCharCode(m[0] - 0x1F1E6 + 65, m[1] - 0x1F1E6 + 65).toLowerCase();
+    }
+    return '';
+  }
+  function bigHTML(big) {
+    if (!big) return '';
+    if (!EMOJI_OK) {
+      const cc = flagEmojiToCode(big);
+      if (cc) return '<img class="flimg bigfl" alt="' + cc.toUpperCase() + '" src="https://flagcdn.com/w160/' + cc + '.png">';
+    }
+    return big;
   }
   function setFlag(el, code) { if (el) el.innerHTML = flagHTML(code); }
 
@@ -2235,7 +2254,7 @@ window.GEOQ = [
     $('#q-idx').textContent = String(M.i + 1);
     $('#q-tag').textContent = q.tag;
     const qt = $('#q-text');
-    qt.innerHTML = (q.big ? '<span style="font-size:1.5em;display:block;margin-bottom:6px">' + q.big + '</span>' : '') + escapeHtml(q.q);
+    qt.innerHTML = (q.big ? '<span style="font-size:1.5em;display:block;margin-bottom:6px">' + bigHTML(q.big) + '</span>' : '') + escapeHtml(q.q);
     const opts = $('#opts');
     opts.className = 'opts';
     opts.innerHTML = '';
@@ -2459,7 +2478,7 @@ window.GEOQ = [
     D.dur = Math.max(6500, Math.round(S.qtime * 1000 * 0.62));
     $('#dash-fb').hidden = true;
     $('#dash-qidx').textContent = (D.i + 1) + '/' + D.qs.length;
-    $('#dash-qtext').innerHTML = (q.big ? '<span style="font-size:1.35em;vertical-align:-4px">' + q.big + '</span> ' : '') + escapeHtml(q.q);
+    $('#dash-qtext').innerHTML = (q.big ? '<span style="font-size:1.35em;vertical-align:-4px">' + bigHTML(q.big) + '</span> ' : '') + escapeHtml(q.q);
     const wrongs = shuffle(q.opts.map(function (_, i) { return i; }).filter(function (i) { return i !== q.a; })).slice(0, 2);
     const idxs = shuffle([q.a].concat(wrongs));
     D.correctLane = idxs.indexOf(q.a);
