@@ -291,6 +291,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 @keyframes rockRush{from{top:2%}to{top:99%}}
 
 /* ---- answer gates, one above each lane ---- */
+.run3d{position:absolute;inset:0;z-index:1;display:none}
+.run3d.on{display:block}
+.run3d canvas{width:100%;height:100%;display:block}
+.run.mode3d .road{display:none}
+.run.mode3d .hero{display:none}
 .gates{position:absolute;left:0;right:0;top:5%;height:33%;z-index:4}
 .gate{position:absolute;top:0;transform:translateX(-50%) perspective(620px) rotateX(15deg);
   transform-origin:50% 100%;width:30.5%;min-height:78px;border-radius:18px;background:#fff;
@@ -476,6 +481,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
     <div class="run" id="run">
       <div class="sky"><i class="cloud c1"></i><i class="cloud c2"></i><i class="hill"></i></div>
       <div class="road"><div class="road-floor"><i class="dashline d1"></i><i class="dashline d2"></i><div class="rocks" id="rocks"></div></div></div>
+      <div class="run3d" id="run3d"></div>
       <div class="gates" id="gates"></div>
       <div class="hitfx" id="hitfx">💥</div>
       <div class="hero" id="hero">
@@ -1498,6 +1504,184 @@ window.PACK = [
 
 </script>
 <script>
+/* Optional 3D lane dash. Loads three.js lazily; if it fails the CSS scene stays. */
+(function () {
+  const CDN = 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
+  let loading = false, ready = false, failed = false;
+  let renderer, scene, camera, road, roadTex, kerbL, kerbR, hero, heroParts = {}, obstacles = [], props = [];
+  let laneX = [-2.6, 0, 2.6], lane = 1, targetX = 0, speed = 26, clock = 0, raf = 0;
+  let fpsAvg = 0, frames = 0, lastT = 0;
+
+  function load(cb) {
+    if (ready) return cb();
+    if (failed) return;
+    if (loading) return setTimeout(function () { load(cb); }, 60);
+    loading = true;
+    const s = document.createElement('script');
+    s.src = CDN;
+    s.onload = function () { loading = false; ready = !!window.THREE; if (ready) cb(); };
+    s.onerror = function () { loading = false; failed = true; };
+    document.head.appendChild(s);
+  }
+
+  function stripeTexture(lanes) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#cfd9ea'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#eef4ff';
+    for (let y = 0; y < 256; y += 64) g.fillRect(0, y, 256, 34);
+    g.fillStyle = '#ffffff';
+    for (let y = 0; y < 256; y += 64) { g.fillRect(84, y + 8, 6, 30); g.fillRect(166, y + 8, 6, 30); }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(1, 12);
+    return t;
+  }
+
+  function build() {
+    const host = document.getElementById('run3d');
+    const w = host.clientWidth, h = host.clientHeight;
+    renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(w, h, false);
+    host.appendChild(renderer.domElement);
+
+    scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0xdfeaff, 28, 78);
+    camera = new THREE.PerspectiveCamera(58, w / h, 0.1, 260);
+    camera.position.set(0, 3.4, 7.6);
+    camera.lookAt(0, 1.1, -8);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8fa6c9, 1.15));
+    const dir = new THREE.DirectionalLight(0xffffff, 0.75);
+    dir.position.set(6, 12, 4);
+    scene.add(dir);
+
+    roadTex = stripeTexture();
+    const roadGeo = new THREE.PlaneGeometry(11, 220);
+    const roadMat = new THREE.MeshLambertMaterial({ map: roadTex });
+    road = new THREE.Mesh(roadGeo, roadMat);
+    road.rotation.x = -Math.PI / 2;
+    road.position.set(0, 0, -100);
+    scene.add(road);
+
+    const kerbMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const kerbGeo = new THREE.BoxGeometry(0.5, 0.5, 220);
+    kerbL = new THREE.Mesh(kerbGeo, kerbMat); kerbL.position.set(-5.7, 0.25, -100);
+    kerbR = new THREE.Mesh(kerbGeo, kerbMat); kerbR.position.set(5.7, 0.25, -100);
+    scene.add(kerbL); scene.add(kerbR);
+
+    const propGeo = new THREE.BoxGeometry(1, 1, 1);
+    const cols = [0x9aa8ff, 0x7fd7c4, 0xffc46b, 0xff9aa8, 0xb9a7ff];
+    for (let i = 0; i < 22; i++) {
+      const m = new THREE.Mesh(propGeo, new THREE.MeshLambertMaterial({ color: cols[i % cols.length] }));
+      const side = i % 2 ? 1 : -1;
+      const hh = 1.4 + Math.random() * 4.5;
+      m.scale.set(1.2 + Math.random() * 1.6, hh, 1.2 + Math.random() * 1.6);
+      m.position.set(side * (7.2 + Math.random() * 3.2), hh / 2, -8 - i * 8 - Math.random() * 4);
+      scene.add(m); props.push(m);
+    }
+
+    hero = new THREE.Group();
+    const skin = new THREE.MeshLambertMaterial({ color: 0xffd3a3 });
+    const shirt = new THREE.MeshLambertMaterial({ color: 0x5b57e8 });
+    const dark = new THREE.MeshLambertMaterial({ color: 0x3b3b63 });
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.42, 0.55, 6, 12) : new THREE.CylinderGeometry(0.42, 0.42, 1.1, 12), shirt);
+    body.position.y = 1.25; hero.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 12), skin);
+    head.position.y = 2.0; hero.add(head);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), dark);
+    cap.position.y = 2.03; hero.add(cap);
+    const legGeo = new THREE.BoxGeometry(0.2, 0.75, 0.24);
+    const armGeo = new THREE.BoxGeometry(0.16, 0.62, 0.18);
+    for (const k of ['legL', 'legR']) {
+      const m = new THREE.Mesh(legGeo, dark);
+      m.geometry.translate(0, -0.36, 0);
+      m.position.set(k === 'legL' ? -0.2 : 0.2, 0.8, 0);
+      hero.add(m); heroParts[k] = m;
+    }
+    for (const k of ['armL', 'armR']) {
+      const m = new THREE.Mesh(armGeo, skin);
+      m.geometry.translate(0, -0.3, 0);
+      m.position.set(k === 'armL' ? -0.52 : 0.52, 1.55, 0);
+      hero.add(m); heroParts[k] = m;
+    }
+    hero.position.set(0, 0, 2.6);
+    scene.add(hero);
+
+    const obsGeo = new THREE.IcosahedronGeometry(0.55, 0);
+    const obsMat = new THREE.MeshLambertMaterial({ color: 0xb08a68 });
+    for (let i = 0; i < 9; i++) {
+      const m = new THREE.Mesh(obsGeo, obsMat);
+      m.position.set(laneX[i % 3], 0.5, -6 - i * 7);
+      m.scale.setScalar(0.8 + Math.random() * 0.5);
+      scene.add(m); obstacles.push(m);
+    }
+    ready = true;
+    animate();
+  }
+
+  function animate() {
+    raf = requestAnimationFrame(animate);
+    if (!renderer) return;
+    const now = performance.now();
+    const dt = Math.min(0.05, lastT ? (now - lastT) / 1000 : 0.016);
+    lastT = now;
+    frames++;
+    fpsAvg = fpsAvg ? fpsAvg * 0.92 + (1 / dt) * 0.08 : 1 / dt;
+    clock += dt;
+
+    roadTex.offset.y -= dt * 1.35;
+    for (const p of props) {
+      p.position.z += speed * dt;
+      if (p.position.z > 6) p.position.z -= 200;
+    }
+    for (const o of obstacles) {
+      o.position.z += speed * dt;
+      if (o.position.z > 5) { o.position.z -= 66; o.position.x = laneX[Math.floor(Math.random() * 3)]; }
+    }
+    const run = Math.sin(clock * 12);
+    if (heroParts.legL) heroParts.legL.rotation.x = run * 0.7;
+    if (heroParts.legR) heroParts.legR.rotation.x = -run * 0.7;
+    if (heroParts.armL) heroParts.armL.rotation.x = -run * 0.55;
+    if (heroParts.armR) heroParts.armR.rotation.x = run * 0.55;
+    hero.position.x += (targetX - hero.position.x) * Math.min(1, dt * 9);
+    hero.position.y = Math.abs(Math.sin(clock * 12)) * 0.06;
+    hero.rotation.z = (targetX - hero.position.x) * -0.16;
+    renderer.render(scene, camera);
+  }
+
+  window.K3D = {
+    supported: function () { return !failed; },
+    start: function () {
+      const host = document.getElementById('run3d');
+      if (!host) return;
+      host.classList.add('on');
+      if (ready) { K3D.resize(); return; }
+      load(function () { try { build(); } catch (e) { failed = true; host.classList.remove('on'); } });
+    },
+    stop: function () {
+      const host = document.getElementById('run3d');
+      if (host) host.classList.remove('on');
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    },
+    setLanes: function (opts, correctLane) {
+      lane = 1; targetX = laneX[1];
+      if (hero) hero.position.x = laneX[1];
+    },
+    moveTo: function (i) { lane = i; targetX = laneX[i]; },
+    fps: function () { return Math.round(fpsAvg); },
+    resize: function () {
+      const host = document.getElementById('run3d');
+      if (!host || !renderer) return;
+      const w = host.clientWidth, h = host.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    },
+  };
+})();
+
 (function () {
   'use strict';
 
@@ -2568,6 +2752,13 @@ window.PACK = [
       gates.appendChild(g);
     });
 
+    if (window.K3D && window.K3D.supported()) {
+      try {
+        $('#run').classList.add('mode3d');
+        window.K3D.start();
+        window.K3D.setLanes(D.laneOpts, D.correctLane);
+      } catch (e) { $('#run').classList.remove('mode3d'); }
+    }
     const rocks = $('#rocks');
     rocks.innerHTML = '';
     for (let l = 0; l < 3; l++) {
@@ -2625,6 +2816,7 @@ window.PACK = [
     $('#gates').classList.add('locked');
     const hero = $('#hero');
     moveHero(i);
+    if (window.K3D && window.K3D.supported()) { try { window.K3D.moveTo(i); } catch (e) {} }
     const left = Math.max(0, D.dur - (performance.now() - D.t0));
     if (i === D.correctLane) {
       gates[i].classList.add('good');
@@ -2682,6 +2874,8 @@ window.PACK = [
   }
 
   function dashContinue() {
+    if (window.K3D) { try { window.K3D.stop(); } catch (e) {} }
+    $('#run').classList.remove('mode3d');
     $('#dash-fb').hidden = true;
     if (D.hearts <= 0) return endDash();
     D.i++;
