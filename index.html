@@ -2438,6 +2438,7 @@ window.GEOQ = [
     const q = D.qs[D.i];
     const lanes = document.querySelectorAll('#track .lane');
     $('#track').classList.add('locked');
+    lanes.forEach(function (l) { l.querySelector('.runner').style.opacity = '0'; });
     lanes[D.correctLane].classList.add('good');
     const chosen = lanes[i];
     const runner = chosen.querySelector('.runner');
@@ -2473,6 +2474,7 @@ window.GEOQ = [
     const q = D.qs[D.i];
     const lanes = document.querySelectorAll('#track .lane');
     $('#track').classList.add('locked');
+    lanes.forEach(function (l) { l.querySelector('.runner').style.opacity = '0'; });
     lanes[D.correctLane].classList.add('good');
     D.hearts--;
     renderHearts();
@@ -2739,4 +2741,4 @@ window.GEOQ = [
 
 </script>
 </body>
-           </html>
+                          </html>
