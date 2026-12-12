@@ -1509,12 +1509,13 @@ window.GEOQ = [
       return colored > 8;
     } catch (e) { return true; }
   })();
-  function flagHTML(code) {
-    const cc = String(code || '').toLowerCase();
-    if (EMOJI_OK) return '<span class="fl">' + flagOf(code) + '</span>';
-    if (!/^[a-z]{2}$/.test(cc)) return '<span class="flagcode">' + String(code || '').toUpperCase() + '</span>';
-    return '<img class="flimg" alt="' + cc.toUpperCase() + '" src="https://flagcdn.com/w80/' + cc + '.png">';
+  function flagImg(cc, cls) {
+    const c = String(cc || '').toLowerCase();
+    if (!/^[a-z]{2}$/.test(c)) return '<span class="flagcode">' + String(cc || '').toUpperCase() + '</span>';
+    const w = cls === 'bigfl' ? 160 : 80;
+    return '<img class="flimg ' + (cls || '') + '" alt="' + c.toUpperCase() + '" src="https://flagcdn.com/w' + w + '/' + c + '.png">';
   }
+  function flagHTML(code) { return flagImg(code, ''); }
   function flagEmojiToCode(s) {
     const m = Array.from(String(s || '')).map(function (ch) { return ch.codePointAt(0); });
     if (m.length === 2 && m[0] >= 0x1F1E6 && m[0] <= 0x1F1FF && m[1] >= 0x1F1E6 && m[1] <= 0x1F1FF) {
@@ -1524,13 +1525,20 @@ window.GEOQ = [
   }
   function bigHTML(big) {
     if (!big) return '';
-    if (!EMOJI_OK) {
-      const cc = flagEmojiToCode(big);
-      if (cc) return '<img class="flimg bigfl" alt="' + cc.toUpperCase() + '" src="https://flagcdn.com/w160/' + cc + '.png">';
-    }
+    const cc = flagEmojiToCode(big);
+    if (cc) return flagImg(cc, 'bigfl');
     return big;
   }
   function setFlag(el, code) { if (el) el.innerHTML = flagHTML(code); }
+  document.addEventListener('error', function (e) {
+    const t = e.target;
+    if (t && t.classList && t.classList.contains('flimg')) {
+      const s = document.createElement('span');
+      s.className = 'flagcode';
+      s.textContent = t.alt || '';
+      t.replaceWith(s);
+    }
+  }, true);
 
   const store = {
     get(k, d) {
