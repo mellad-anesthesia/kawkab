@@ -1747,8 +1747,8 @@ window.PACK = [
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const g = c.getContext('2d');
-    g.fillStyle = '#d7d9f7'; g.fillRect(0, 0, 256, 256);
-    g.fillStyle = '#eef0ff';
+    g.fillStyle = '#c3c8ef'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#dfe3ff';
     for (let y = 0; y < 256; y += 64) g.fillRect(0, y, 256, 34);
     g.fillStyle = '#ffffff';
     for (let y = 0; y < 256; y += 64) { g.fillRect(84, y + 4, 7, 40); g.fillRect(165, y + 4, 7, 40); }
@@ -1767,7 +1767,7 @@ window.PACK = [
     host.appendChild(renderer.domElement);
 
     scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xe8eaff, 34, 100);
+    scene.fog = new THREE.Fog(0xe4e7ff, 42, 110);
     camera = new THREE.PerspectiveCamera(58, w / h, 0.1, 260);
     camera.position.set(0, 4.6, 10.5);
     camera.lookAt(0, 1.5, -14);
