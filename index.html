@@ -261,7 +261,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .dash-qtext{width:min(900px,100%);text-align:center;font-weight:800;font-size:clamp(17px,2.6vw,24px);
   background:var(--cream);border:3px solid var(--ink);border-radius:20px;padding:10px 14px;box-shadow:0 5px 0 var(--ink)}
 .track{position:relative;width:min(900px,100%);flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;min-height:0;overflow:hidden}
-.lane{position:relative;border-radius:20px;background:linear-gradient(180deg,#E9F7FF,#DCEBFF);
+.lane{position:relative;box-shadow:inset 0 34px 44px -30px rgba(42,42,92,.45);border-radius:20px;background:linear-gradient(180deg,#E9F7FF,#DCEBFF);
   border:3px solid rgba(42,42,92,.25);overflow:hidden;display:flex;flex-direction:column;align-items:center;
   transition:background .2s,transform .2s}
 .lane::before{content:"";position:absolute;inset:0;
@@ -2455,7 +2455,7 @@ window.GEOQ = [
       renderHearts();
       sfx.wrong();
       oppScoresDash();
-      showDashFeedback(q, i);
+      showDashFeedback(q, q.opts.indexOf(D.laneOpts[i]));
     }
   }
 
@@ -2732,4 +2732,4 @@ window.GEOQ = [
 
 </script>
 </body>
-</html>
+      </html>
