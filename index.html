@@ -560,6 +560,14 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
 #s-dash .dash-qtext::after{right:11%}
 #s-dash .gates{top:9%}
 
+/* timer lives inside the signpost board */
+#s-dash .dash-qtext{display:flex;flex-direction:column;gap:9px;align-items:stretch;text-align:center}
+#s-dash .dash-qtext>span{display:block}
+#s-dash .timerbar{width:100%;height:9px;background:rgba(42,42,92,.13);border:0;box-shadow:none;border-radius:999px;overflow:hidden}
+#s-dash .timerbar i{background:linear-gradient(90deg,#7C5CFF,#B39CFF);border-radius:999px}
+#s-dash .timerbar.warn i{background:linear-gradient(90deg,#FFB84D,#FF9F1A)}
+#s-dash .timerbar.danger i{background:linear-gradient(90deg,#FF6B8A,#E23C5E)}
+
 </style>
 </head>
 <body>
@@ -676,8 +684,9 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
       </div>
       <button class="icon-btn" id="dash-quit" aria-label="خروج">✕</button>
     </header>
-    <div class="dash-qtext" id="dash-qtext">…</div>
-    <div class="timerbar" id="dash-timerbar"><i id="dash-timerfill"></i></div>
+    <div class="dash-qtext" id="dash-qtext"><span id="dash-qtext-in">…</span>
+      <div class="timerbar" id="dash-timerbar"><i id="dash-timerfill"></i></div>
+    </div>
     <div class="run" id="run">
       <div class="sky"><i class="cloud c1"></i><i class="cloud c2"></i><i class="hill"></i></div>
       <div class="road"><div class="road-floor"><i class="dashline d1"></i><i class="dashline d2"></i><div class="rocks" id="rocks"></div></div></div>
@@ -3125,7 +3134,7 @@ window.PACK = [
     D.dur = Math.max(6500, Math.round(S.qtime * 1000 * 0.62));
     $('#dash-fb').hidden = true;
     $('#dash-qidx').textContent = (D.i + 1) + '/' + D.qs.length;
-    $('#dash-qtext').innerHTML = (q.big ? '<span style="font-size:1.35em;vertical-align:-4px">' + bigHTML(q.big) + '</span> ' : '') + escapeHtml(q.q);
+    $('#dash-qtext-in').innerHTML = (q.big ? '<span style="font-size:1.35em;vertical-align:-4px">' + bigHTML(q.big) + '</span> ' : '') + escapeHtml(q.q);
     const wrongs = shuffle(q.opts.map(function (_, i) { return i; }).filter(function (i) { return i !== q.a; })).slice(0, 2);
     const idxs = shuffle([q.a].concat(wrongs));
     D.correctLane = idxs.indexOf(q.a);
