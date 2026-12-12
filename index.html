@@ -498,6 +498,49 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
 .lifeline{border-color:rgba(255,255,255,.25);color:var(--text2)}
 .fb-why{background:var(--surface3);color:var(--text2)}
 
+/* ---- game scene: bright pastel (shell stays dark) ---- */
+.run{background:linear-gradient(180deg,#e9ebff 0%,#dfe4ff 52%,#e6e9ff 100%);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 60px -34px rgba(0,0,0,.95)}
+.run::after{background:linear-gradient(180deg,rgba(233,235,255,.98) 0%,rgba(233,235,255,.7) 34%,rgba(233,235,255,0) 72%)}
+.hill{background:linear-gradient(180deg,#cdeccf,#a9dcb4)}
+.road-floor{background:repeating-linear-gradient(180deg,#ffffff 0 12px,#d7d9f7 12px 46px)}
+.dashline{background:repeating-linear-gradient(180deg,#ffffff 0 26px,transparent 26px 58px)}
+.gate{background:#ffffff;border:0;color:#2A2A5C;border-radius:16px;
+  box-shadow:0 10px 0 rgba(140,140,220,.35),0 22px 34px -20px rgba(60,60,140,.55)}
+.gate::after{content:"";position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);
+  width:9px;height:12px;border-radius:0 0 5px 5px;background:rgba(255,255,255,.92)}
+.gate.good{background:#dcfbec;color:#1B6B4C;box-shadow:0 10px 0 rgba(62,208,160,.45),0 22px 34px -20px rgba(40,140,100,.5)}
+.gate.bad{background:#ffe3e9;color:#8E2340;box-shadow:0 10px 0 rgba(255,107,138,.45),0 22px 34px -20px rgba(150,40,70,.5)}
+.rock{background:radial-gradient(circle at 34% 28%,#e2c9b4,#b08a68);border-color:rgba(90,70,60,.5)}
+.hero .sh{background:rgba(80,80,150,.22)}
+
+.dash-coin{display:flex;align-items:center;gap:5px;font-weight:800;font-size:15px;
+  background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px 11px;color:var(--text)}
+.dash-coin b{font-variant-numeric:tabular-nums}
+
+#s-boost{justify-content:center;text-align:center}
+.boost-back{position:absolute;top:calc(var(--safe-t) + 14px);right:calc(var(--safe-r) + 16px);z-index:5}
+.boost-wrap{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:520px}
+.boost-mascot{width:150px;height:150px}
+.boost-sub{background:rgba(124,92,255,.18);color:var(--accent2);font-weight:800;font-size:14.5px;
+  padding:6px 16px;border-radius:999px;border:1px solid rgba(124,92,255,.35)}
+.boost-title{margin:0;font-size:clamp(30px,5vw,44px);color:var(--text);font-weight:800}
+.boost-line{color:var(--muted2);font-size:15.5px;line-height:1.7;margin:0 0 6px;max-width:34ch}
+#boost-start{width:min(360px,100%)}
+
+#s-board{padding-top:calc(var(--safe-t) + 22px);text-align:center}
+.board-title{margin:8px 0 18px;font-size:clamp(24px,4vw,32px);color:var(--text)}
+.board-list{width:min(560px,100%);display:flex;flex-direction:column;gap:9px}
+.board-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);
+  border-radius:18px;padding:11px 16px;color:var(--text);font-weight:800}
+.board-row.me{background:rgba(124,92,255,.18);border-color:rgba(124,92,255,.55)}
+.br-rank{width:22px;color:var(--muted2);font-size:15px}
+.br-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(180deg,#9B7BFF,#6B4BEA);color:#fff;font-size:16px}
+.br-name{flex:1;text-align:start}
+.br-xp{color:var(--accent2);font-size:14.5px}
+.board-note{margin-top:16px;color:var(--muted2);font-size:14px}
+
 </style>
 </head>
 <body>
@@ -521,6 +564,7 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
       <button class="btn btn-primary btn-xl" id="btn-play">ابدأ التحدي</button>
       <div class="row2">
         <button class="btn btn-ghost" id="btn-notes">أسئلتي <span class="pill" id="notes-count" hidden>0</span></button>
+        <button class="btn btn-ghost" id="btn-board">المتصدرون</button>
         <button class="btn btn-ghost" id="btn-settings">إعدادات</button>
       </div>
     </div>
@@ -584,6 +628,24 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
     <div class="toast" id="toast"></div>
   </section>
 
+  <section class="screen" id="s-boost">
+    <button class="icon-btn boost-back" id="boost-back" aria-label="رجوع">›</button>
+    <div class="boost-wrap">
+      <div class="mascot boost-mascot" aria-hidden="true"><div class="m-body"><span class="m-eye l"></span><span class="m-eye r"></span><span class="m-mouth"></span></div><span class="m-foot l"></span><span class="m-foot r"></span><span class="m-spark s1"></span><span class="m-spark s2"></span></div>
+      <div class="boost-sub" id="boost-sub">أسئلة التخدير</div>
+      <h2 class="boost-title">مسار الجرعة</h2>
+      <p class="boost-line">ثلاث قلوب، ثلاثة مسارات، وكل سؤال له بوابة. اجمع العملات ولا تصطدم.</p>
+      <button class="btn btn-primary btn-xl" id="boost-start">ابدأ الجري</button>
+    </div>
+  </section>
+
+  <section class="screen" id="s-board">
+    <button class="icon-btn boost-back" id="board-back" aria-label="رجوع">›</button>
+    <h2 class="board-title">المتصدرون</h2>
+    <div class="board-list" id="board-list"></div>
+    <p class="board-note">اكسب XP من كل جواب صحيح عشان تدخل اللوحة.</p>
+  </section>
+
   <section class="screen" id="s-dash">
     <header class="dash-hud">
       <div class="hearts" id="dash-hearts"></div>
@@ -591,6 +653,7 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
         <span class="dash-q" id="dash-qidx">1/10</span>
         <span class="dash-score" id="dash-score">0</span>
         <span class="dash-opp"><span id="dash-opp-flag">🇨🇳</span> <b id="dash-opp-score">0</b></span>
+        <span class="dash-coin"><span class="ci">🪙</span> <b id="dash-coins">0</b></span>
       </div>
       <button class="icon-btn" id="dash-quit" aria-label="خروج">✕</button>
     </header>
@@ -1664,7 +1727,7 @@ window.PACK = [
 (function () {
   const CDN = 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
   let loading = false, ready = false, failed = false;
-  let renderer, scene, camera, road, roadTex, kerbL, kerbR, hero, heroParts = {}, obstacles = [], props = [];
+  let renderer, scene, camera, road, roadTex, kerbL, kerbR, hero, heroParts = {}, obstacles = [], props = [], coins = [];
   let laneX = [-2.6, 0, 2.6], lane = 1, targetX = 0, speed = 26, clock = 0, raf = 0;
   let fpsAvg = 0, frames = 0, lastT = 0;
 
@@ -1684,10 +1747,10 @@ window.PACK = [
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const g = c.getContext('2d');
-    g.fillStyle = '#2a2150'; g.fillRect(0, 0, 256, 256);
-    g.fillStyle = '#3b3168';
+    g.fillStyle = '#d7d9f7'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = '#eef0ff';
     for (let y = 0; y < 256; y += 64) g.fillRect(0, y, 256, 34);
-    g.fillStyle = '#8f7dff';
+    g.fillStyle = '#ffffff';
     for (let y = 0; y < 256; y += 64) { g.fillRect(84, y + 4, 7, 40); g.fillRect(165, y + 4, 7, 40); }
     const t = new THREE.CanvasTexture(c);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -1704,18 +1767,18 @@ window.PACK = [
     host.appendChild(renderer.domElement);
 
     scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0x100c1e, 30, 96);
+    scene.fog = new THREE.Fog(0xe8eaff, 34, 100);
     camera = new THREE.PerspectiveCamera(58, w / h, 0.1, 260);
     camera.position.set(0, 4.6, 10.5);
     camera.lookAt(0, 1.5, -14);
 
-    scene.add(new THREE.HemisphereLight(0xd9d0ff, 0x2a2150, 0.95));
-    const dir = new THREE.DirectionalLight(0xffffff, 0.42);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xc9d4ff, 1.05));
+    const dir = new THREE.DirectionalLight(0xffffff, 0.55);
     dir.position.set(6, 12, 4);
     scene.add(dir);
 
     roadTex = stripeTexture();
-    const grass = new THREE.Mesh(new THREE.PlaneGeometry(220, 240), new THREE.MeshLambertMaterial({ color: 0x2b2352 }));
+    const grass = new THREE.Mesh(new THREE.PlaneGeometry(220, 240), new THREE.MeshLambertMaterial({ color: 0xc9e8cd }));
     grass.rotation.x = -Math.PI / 2; grass.position.set(0, -0.05, -100); scene.add(grass);
     const roadGeo = new THREE.PlaneGeometry(11, 220);
     const roadMat = new THREE.MeshLambertMaterial({ map: roadTex });
@@ -1724,14 +1787,14 @@ window.PACK = [
     road.position.set(0, 0, -100);
     scene.add(road);
 
-    const kerbMat = new THREE.MeshLambertMaterial({ color: 0x8f7dff });
+    const kerbMat = new THREE.MeshLambertMaterial({ color: 0xffb3c9 });
     const kerbGeo = new THREE.BoxGeometry(0.5, 0.5, 220);
     kerbL = new THREE.Mesh(kerbGeo, kerbMat); kerbL.position.set(-5.7, 0.25, -100);
     kerbR = new THREE.Mesh(kerbGeo, kerbMat); kerbR.position.set(5.7, 0.25, -100);
     scene.add(kerbL); scene.add(kerbR);
 
     const propGeo = new THREE.BoxGeometry(1, 1, 1);
-    const cols = [0x6b57b8, 0x4a3f86, 0x7c5cff, 0x3f8f7a, 0x8b6bff];
+    const cols = [0xa8e6cf, 0xffd3b6, 0xd5c6ff, 0xfff0b8, 0xb8e0ff, 0xffc2d1];
     for (let i = 0; i < 28; i++) {
       const m = new THREE.Mesh(propGeo, new THREE.MeshLambertMaterial({ color: cols[i % cols.length] }));
       const side = i % 2 ? 1 : -1;
@@ -1744,32 +1807,63 @@ window.PACK = [
     }
 
     hero = new THREE.Group();
-    const skin = new THREE.MeshLambertMaterial({ color: 0xffd3a3 });
-    const shirt = new THREE.MeshLambertMaterial({ color: 0x5b57e8 });
-    const dark = new THREE.MeshLambertMaterial({ color: 0x3b3b63 });
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.42, 0.55, 6, 12) : new THREE.CylinderGeometry(0.42, 0.42, 1.1, 12), shirt);
-    body.position.y = 1.25; hero.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 12), skin);
-    head.position.y = 2.0; hero.add(head);
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), dark);
-    cap.position.y = 2.03; hero.add(cap);
-    const legGeo = new THREE.BoxGeometry(0.2, 0.75, 0.24);
-    const armGeo = new THREE.BoxGeometry(0.16, 0.62, 0.18);
+    const skin = new THREE.MeshLambertMaterial({ color: 0x8b7bf0 });
+    const belly = new THREE.MeshLambertMaterial({ color: 0xb6a9ff });
+    const dark = new THREE.MeshLambertMaterial({ color: 0x4b3bb0 });
+    const bodyM = new THREE.Mesh(new THREE.SphereGeometry(0.62, 18, 14), skin);
+    bodyM.scale.set(1, 1.12, 0.92); bodyM.position.y = 1.0; hero.add(bodyM);
+    const bellyM = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 12), belly);
+    bellyM.scale.set(1, 1.05, 0.55); bellyM.position.set(0, 0.95, 0.42); hero.add(bellyM);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 18, 14), skin);
+    head.position.y = 1.92; hero.add(head);
+    const earGeo = new THREE.SphereGeometry(0.17, 12, 10);
+    for (const sx of [-1, 1]) {
+      const ear = new THREE.Mesh(earGeo, skin);
+      ear.position.set(sx * 0.42, 2.24, -0.02); hero.add(ear);
+    }
+    const tail = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), belly);
+    tail.position.set(0, 1.05, -0.6); hero.add(tail);
+    const legGeo = new THREE.BoxGeometry(0.26, 0.42, 0.34);
     for (const k of ['legL', 'legR']) {
       const m = new THREE.Mesh(legGeo, dark);
-      m.geometry.translate(0, -0.36, 0);
-      m.position.set(k === 'legL' ? -0.2 : 0.2, 0.8, 0);
+      m.geometry.translate(0, -0.2, 0);
+      m.position.set(k === 'legL' ? -0.26 : 0.26, 0.44, 0);
       hero.add(m); heroParts[k] = m;
     }
+    const armGeo = new THREE.BoxGeometry(0.18, 0.44, 0.2);
     for (const k of ['armL', 'armR']) {
       const m = new THREE.Mesh(armGeo, skin);
-      m.geometry.translate(0, -0.3, 0);
-      m.position.set(k === 'armL' ? -0.52 : 0.52, 1.55, 0);
+      m.geometry.translate(0, -0.2, 0);
+      m.position.set(k === 'armL' ? -0.66 : 0.66, 1.22, 0);
       hero.add(m); heroParts[k] = m;
     }
     hero.position.set(0, 0, 0.4);
-    hero.scale.setScalar(0.85);
+    hero.scale.setScalar(1.05);
     scene.add(hero);
+
+    // trees on the verges
+    const trunkMat = new THREE.MeshLambertMaterial({ color: 0xa97b5a });
+    const leafMat = new THREE.MeshLambertMaterial({ color: 0x7fd6a4 });
+    for (let i = 0; i < 26; i++) {
+      const g = new THREE.Group();
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.9, 6), trunkMat);
+      tr.position.y = 0.45; g.add(tr);
+      const lf = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.5, 7), leafMat);
+      lf.position.y = 1.5; g.add(lf);
+      const side = i % 2 ? 1 : -1;
+      g.position.set(side * (5.4 + Math.random() * 1.6), 0, -6 - i * 7 - Math.random() * 4);
+      scene.add(g); props.push(g);
+    }
+
+    // coins down the lanes
+    const coinGeo = new THREE.TorusGeometry(0.2, 0.08, 8, 14);
+    const coinMat = new THREE.MeshLambertMaterial({ color: 0xffcc33 });
+    for (let i = 0; i < 18; i++) {
+      const c = new THREE.Mesh(coinGeo, coinMat);
+      c.position.set(laneX[i % 3], 0.55, -4 - i * 4.5);
+      c.userData.got = false;
+      scene.add(c); coins.push(c);
+    }
 
     const obsGeo = new THREE.IcosahedronGeometry(0.55, 0);
     const obsMat = new THREE.MeshLambertMaterial({ color: 0xb08a68 });
@@ -1801,6 +1895,15 @@ window.PACK = [
     for (const o of obstacles) {
       o.position.z += speed * dt;
       if (o.position.z > 5) { o.position.z -= 66; o.position.x = laneX[Math.floor(Math.random() * 3)]; }
+    }
+    for (const c of coins) {
+      c.rotation.y += dt * 3.4;
+      c.position.z += speed * dt;
+      if (c.position.z > 0.9) { c.position.z -= 82; c.userData.got = false; c.visible = true; }
+      if (!c.userData.got && c.position.z > 0.1 && Math.abs(c.position.x - hero.position.x) < 1.1) {
+        c.userData.got = true; c.visible = false;
+        if (window.K3D && window.K3D.onCoin) window.K3D.onCoin();
+      }
     }
     const run = Math.sin(clock * 12);
     if (heroParts.legL) heroParts.legL.rotation.x = run * 0.7;
@@ -2918,6 +3021,13 @@ window.PACK = [
 
     if (window.K3D && window.K3D.supported()) {
       try {
+        D.coins = 0;
+        const cc = $('#dash-coins'); if (cc) cc.textContent = '0';
+        window.K3D.onCoin = function () {
+          D.coins++;
+          const cc2 = $('#dash-coins'); if (cc2) cc2.textContent = String(D.coins);
+          sfx.tap();
+        };
         $('#run').classList.add('mode3d');
         window.K3D.start();
         window.K3D.setLanes(D.laneOpts, D.correctLane);
@@ -3076,6 +3186,28 @@ window.PACK = [
     if (name === 'home') { refreshHome(); startHomeGlobe(); } else { stopHomeGlobe(); }
   }
 
+  function renderBoard() {
+    const box = $('#board-list');
+    if (!box) return;
+    const me = store.get('xp', 0) || 0;
+    const rows = [
+      { n: 'لي وي', x: 4820 }, { n: 'هاروتو', x: 4410 }, { n: 'نورة', x: 3980 },
+      { n: 'إلينا', x: 3520 }, { n: 'أمير', x: 3110 }, { n: 'سلمى', x: 2760 },
+      { n: 'أنت', x: me, me: true },
+    ];
+    rows.sort(function (p, q) { return q.x - p.x; });
+    box.innerHTML = '';
+    rows.forEach(function (r, i) {
+      const d = document.createElement('div');
+      d.className = 'board-row' + (r.me ? ' me' : '');
+      d.innerHTML = '<span class="br-rank">' + (i + 1) + '</span>' +
+        '<span class="br-av">' + String(r.n).slice(0, 1) + '</span>' +
+        '<span class="br-name">' + escapeHtml(r.n) + '</span>' +
+        '<span class="br-xp">' + r.x + ' XP</span>';
+      box.appendChild(d);
+    });
+  }
+
   function refreshHome() {
     const n = (S.notes && S.notes.items) ? S.notes.items.length : 0;
     const pill = $('#notes-count');
@@ -3138,9 +3270,17 @@ window.PACK = [
     });
     $('#btn-dash').addEventListener('click', () => {
       sfx.tap();
-      const opp = M.pendingOpp || { name: 'لاعب', code: 'IQ', country: 'العراق', flag: flagOf('IQ'), acc: S.acc };
-      startDash(opp, playNowDash());
+      if (!M.pendingOpp) M.pendingOpp = { name: 'لاعب', code: 'IQ', country: 'العراق', flag: flagOf('IQ'), acc: S.acc };
+      $('#boost-sub').textContent = (S.notes && S.notes.items && S.notes.items.length >= 4) ? 'أسئلتك من ملزمتك' : 'أسئلة التخدير';
+      show('boost');
     });
+    $('#boost-start').addEventListener('click', () => {
+      sfx.tap();
+      startDash(M.pendingOpp, playNowDash());
+    });
+    $('#boost-back').addEventListener('click', () => { sfx.tap(); show('globe'); });
+    $('#btn-board').addEventListener('click', () => { sfx.tap(); renderBoard(); show('board'); });
+    $('#board-back').addEventListener('click', () => { sfx.tap(); show('home'); });
     $('#btn-lifeline').addEventListener('click', useLifeline);
     $('#fb-why-btn').addEventListener('click', () => {
       const w = $('#fb-why');
