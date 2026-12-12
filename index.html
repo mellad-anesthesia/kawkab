@@ -284,11 +284,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .dashline.d1{left:33.33%}
 .dashline.d2{left:66.66%}
 .rocks{position:absolute;inset:0}
-.rock{position:absolute;top:0;width:52px;height:44px;margin-left:-26px;
+.rock{position:absolute;top:0;width:58px;height:48px;margin-left:-29px;
   border-radius:48% 52% 42% 58%/52% 46% 54% 48%;
   background:radial-gradient(circle at 34% 28%,#D2B49B,#9C7B62);border:2.5px solid rgba(42,42,92,.55);
   box-shadow:0 6px 0 rgba(42,42,92,.15);animation:rockRush 1.6s linear infinite}
-@keyframes rockRush{from{transform:translateY(0)}to{transform:translateY(190%)}}
+@keyframes rockRush{from{top:2%}to{top:99%}}
 
 /* ---- answer gates, one above each lane ---- */
 .gates{position:absolute;left:0;right:0;top:5%;height:33%;z-index:4}
@@ -2506,12 +2506,12 @@ window.GEOQ = [
     const rocks = $('#rocks');
     rocks.innerHTML = '';
     for (let l = 0; l < 3; l++) {
-      for (let k = 0; k < 2; k++) {
+      for (let k = 0; k < 3; k++) {
         const r = document.createElement('i');
         r.className = 'rock';
         r.style.left = LANE_X[l];
-        r.style.animationDuration = (1.45 + l * 0.12 + k * 0.06).toFixed(2) + 's';
-        r.style.animationDelay = (-(k * 0.72 + l * 0.31)).toFixed(2) + 's';
+        r.style.animationDuration = (1.5 + l * 0.14 + k * 0.05).toFixed(2) + 's';
+        r.style.animationDelay = (-(k * 0.5 + l * 0.29)).toFixed(2) + 's';
         rocks.appendChild(r);
       }
     }
