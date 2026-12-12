@@ -260,33 +260,88 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .dash-opp b{font-variant-numeric:tabular-nums}
 .dash-qtext{width:min(900px,100%);text-align:center;font-weight:800;font-size:clamp(17px,2.6vw,24px);
   background:var(--cream);border:3px solid var(--ink);border-radius:20px;padding:10px 14px;box-shadow:0 5px 0 var(--ink)}
-.track{position:relative;width:min(900px,100%);flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;min-height:0;overflow:hidden}
-.lane{position:relative;box-shadow:inset 0 34px 44px -30px rgba(42,42,92,.45);border-radius:20px;background:linear-gradient(180deg,#E9F7FF,#DCEBFF);
-  border:3px solid rgba(42,42,92,.25);overflow:hidden;display:flex;flex-direction:column;align-items:center;
-  transition:background .2s,transform .2s}
-.lane::before{content:"";position:absolute;inset:0;
-  background-image:repeating-linear-gradient(180deg, rgba(42,42,92,.22) 0 22px, transparent 22px 60px);
-  background-size:100% 60px;animation:road .9s linear infinite}
-@keyframes road{from{background-position-y:0}to{background-position-y:60px}}
-.lane.slow::before{animation-duration:1.6s}
-.lane.fast::before{animation-duration:.45s}
-.lane.good{background:linear-gradient(180deg,#D6F7E1,#BDF0CD);border-color:#2E9C63}
-.lane.bad{background:linear-gradient(180deg,#FFDCDC,#FFC7CB);border-color:#C9505A}
-.gate{position:relative;z-index:2;margin:12px 8px 0;width:calc(100% - 16px);min-height:86px;border-radius:18px;
-  background:#fff;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);color:var(--ink);
-  font-family:inherit;font-weight:800;font-size:clamp(15px,2.1vw,20px);line-height:1.35;padding:10px 8px;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;text-align:center;word-break:break-word}
-.gate:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
-.gate.gone{opacity:.45;pointer-events:none}
-.track.locked .gate{pointer-events:none}
-.lane.good .gate{background:#DFFBE9}
-.lane.bad .gate{background:#FFE3E5}
-.runner{position:absolute;bottom:6%;z-index:3;opacity:0;font-size:clamp(34px,6vw,52px);line-height:1;
-  transition:transform .45s cubic-bezier(.3,1.4,.5,1),bottom .45s ease;filter:drop-shadow(0 6px 6px rgba(42,42,92,.25))}
-.runner.up{transform:translateY(-30vh) scale(.8)}
-.rock{position:absolute;bottom:12%;z-index:3;font-size:34px;opacity:0;transition:opacity .2s}
-.lane.bad .rock{opacity:1}
-.dash-fb{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 16px);width:min(620px,calc(100% - 24px));
+
+/* ---- the run scene ---- */
+.run{position:relative;width:min(900px,100%);flex:1;min-height:330px;overflow:hidden;border-radius:26px;
+  border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);isolation:isolate;
+  background:linear-gradient(180deg,#CFE3FF 0%,#E2F0FF 42%,#F1F8FF 68%,#E6F1FF 100%)}
+.sky{position:absolute;inset:0;pointer-events:none}
+.hill{position:absolute;left:-12%;right:-12%;bottom:22%;height:36%;border-radius:50% 50% 0 0/64% 64% 0 0;
+  background:linear-gradient(180deg,#C3EBD6,#93DBB8)}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.9;box-shadow:0 6px 0 rgba(42,42,92,.05)}
+.cloud.c1{width:132px;height:42px;top:9%;left:6%}
+.cloud.c2{width:96px;height:32px;top:19%;right:9%}
+.road{position:absolute;left:-34%;right:-34%;bottom:0;height:78%;perspective:440px;perspective-origin:50% 0}
+.road-floor{position:absolute;inset:0;transform-origin:50% 100%;transform:rotateX(66deg);
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.92) 0 14px,#D5E6FF 14px 46px);
+  animation:rush .72s linear infinite;border-radius:34% 34% 0 0/10% 10% 0 0}
+@keyframes rush{from{background-position-y:0}to{background-position-y:46px}}
+.dashline{position:absolute;top:0;bottom:0;width:7px;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.98) 0 26px,transparent 26px 58px);
+  animation:rush .72s linear infinite}
+.dashline.d1{left:33.33%}
+.dashline.d2{left:66.66%}
+.rocks{position:absolute;inset:0}
+.rock{position:absolute;top:-16%;width:36px;height:31px;margin-left:-18px;
+  border-radius:48% 52% 42% 58%/52% 46% 54% 48%;
+  background:radial-gradient(circle at 34% 28%,#D2B49B,#9C7B62);border:2.5px solid rgba(42,42,92,.55);
+  box-shadow:0 6px 0 rgba(42,42,92,.15);animation:rockRush 1.6s linear infinite}
+@keyframes rockRush{from{transform:translateY(0) scale(.5)}to{transform:translateY(155%) scale(1.45)}}
+
+/* ---- answer gates, one above each lane ---- */
+.gates{position:absolute;left:0;right:0;top:5%;height:33%;z-index:4}
+.gate{position:absolute;top:0;transform:translateX(-50%) perspective(620px) rotateX(15deg);
+  transform-origin:50% 100%;width:30.5%;min-height:78px;border-radius:18px;background:#fff;
+  border:3px solid var(--ink);box-shadow:0 6px 0 var(--ink);color:var(--ink);font-family:inherit;
+  font-weight:800;font-size:clamp(15px,2.05vw,19px);line-height:1.28;padding:9px 7px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;text-align:center;word-break:break-word;
+  transition:background .18s,box-shadow .18s,transform .12s}
+.gate:active{transform:translateX(-50%) perspective(620px) rotateX(15deg) translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.gate.good{background:#CFF6DE;border-color:#2E9C63;box-shadow:0 6px 0 #2E9C63}
+.gate.bad{background:#FFD9DC;border-color:#C9505A;box-shadow:0 6px 0 #C9505A}
+.gates.locked .gate{pointer-events:none}
+
+/* ---- the runner ---- */
+.hero{--hs:1;position:absolute;bottom:8%;left:50%;width:78px;height:106px;z-index:6;
+  transform:translateX(-50%) scale(var(--hs));transform-origin:50% 100%;
+  transition:left .3s cubic-bezier(.34,1.4,.5,1),transform .2s}
+.hero .sh{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);width:60px;height:14px;
+  border-radius:50%;background:rgba(42,42,92,.2);filter:blur(2px)}
+.hero-in{position:absolute;inset:0;animation:bob .3s infinite alternate ease-in-out}
+@keyframes bob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
+.hero .head{position:absolute;left:50%;top:0;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;
+  background:#FFD9AE;border:3px solid var(--ink);z-index:3}
+.hero .head::before{content:"";position:absolute;left:10px;top:16px;width:6px;height:6px;border-radius:50%;
+  background:var(--ink);box-shadow:16px 0 0 var(--ink)}
+.hero .head::after{content:"";position:absolute;left:50%;top:-5px;transform:translateX(-50%);width:46px;height:17px;
+  border-radius:13px 13px 3px 3px;background:#3B3B63;border:2.5px solid var(--ink)}
+.hero .torso{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:46px;height:44px;z-index:2;
+  border-radius:16px 16px 12px 12px;background:linear-gradient(180deg,#7C79FF,#5B57E8);
+  border:3px solid var(--ink);box-shadow:0 4px 0 rgba(42,42,92,.3)}
+.hero .arm{position:absolute;top:44px;left:9px;width:10px;height:28px;border-radius:6px;background:#FFD9AE;
+  border:2.5px solid var(--ink);transform-origin:50% 6px;z-index:1;animation:armA .3s infinite alternate ease-in-out}
+@keyframes armA{from{transform:rotate(-42deg)}to{transform:rotate(38deg)}}
+.hero .leg{position:absolute;bottom:-4px;width:11px;height:32px;border-radius:7px;background:#3B3B63;
+  border:2.5px solid var(--ink);transform-origin:50% 0;z-index:1}
+.hero .leg.a{left:27px;animation:legA .3s infinite alternate ease-in-out}
+.hero .leg.b{left:41px;animation:legB .3s infinite alternate ease-in-out}
+@keyframes legA{from{transform:rotate(28deg)}to{transform:rotate(-28deg)}}
+@keyframes legB{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+.hero .burst{position:absolute;left:50%;top:-18px;width:46px;height:46px;border-radius:50%;background:#2E9C63;
+  color:#fff;font-weight:900;font-size:26px;display:flex;align-items:center;justify-content:center;
+  border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);opacity:0;z-index:5;
+  transform:translateX(-50%) scale(.5);transition:.22s cubic-bezier(.3,1.6,.5,1)}
+.hero.win .burst{opacity:1;transform:translateX(-50%) translateY(-12px) scale(1)}
+.hero.hit{transform:translateX(-50%) rotate(-16deg) scale(var(--hs))}
+.hero.hit .hero-in{animation:none;filter:saturate(.6) brightness(.95)}
+.hitfx{position:absolute;bottom:24%;left:50%;font-size:62px;z-index:7;pointer-events:none;
+  transform:translate(-50%,10px) scale(.4);opacity:0;transition:.18s cubic-bezier(.3,1.7,.5,1)}
+.hitfx.on{opacity:1;transform:translate(-50%,-8px) scale(1.05)}
+.run.shake{animation:shake .4s ease-in-out}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,4px)}45%{transform:translate(6px,-4px)}70%{transform:translate(-5px,3px)}}
+
+/* ---- feedback card over the scene ---- */
+.dash-fb{position:absolute;left:50%;top:4%;transform:translateX(-50%);width:min(600px,calc(100% - 20px));
   background:var(--cream);border:3px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);
   padding:12px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:9}
 .dash-fb .fb-why{font-size:14.5px}
@@ -311,9 +366,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
 .week-foot{margin-top:12px;font-weight:700;color:var(--ink2);font-size:14.5px;text-align:center}
 
 @media (max-width:700px){
-  .track{gap:6px}
-  .gate{min-height:74px;font-size:15px}
-  .runner{font-size:34px}
+  .gate{min-height:66px;font-size:14px}
+  .hero{--hs:.84}
+  .dash-qtext{font-size:16px}
+  .hitfx{font-size:52px}
 }
 
 </style>
@@ -413,11 +469,26 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;heigh
     </header>
     <div class="dash-qtext" id="dash-qtext">…</div>
     <div class="timerbar" id="dash-timerbar"><i id="dash-timerfill"></i></div>
-    <div class="track" id="track"></div>
-    <div class="dash-fb" id="dash-fb" hidden>
-      <div class="fb-line" id="dash-fb-line">صح!</div>
-      <div class="fb-why" id="dash-fb-why"></div>
-      <button class="btn btn-primary" id="dash-continue">متابعة</button>
+    <div class="run" id="run">
+      <div class="sky"><i class="cloud c1"></i><i class="cloud c2"></i><i class="hill"></i></div>
+      <div class="road"><div class="road-floor"><i class="dashline d1"></i><i class="dashline d2"></i><div class="rocks" id="rocks"></div></div></div>
+      <div class="gates" id="gates"></div>
+      <div class="hitfx" id="hitfx">💥</div>
+      <div class="hero" id="hero">
+        <i class="sh"></i>
+        <div class="hero-in">
+          <i class="arm"></i>
+          <i class="leg a"></i><i class="leg b"></i>
+          <i class="torso"></i>
+          <i class="head"></i>
+        </div>
+        <div class="burst">✓</div>
+      </div>
+      <div class="dash-fb" id="dash-fb" hidden>
+        <div class="fb-line" id="dash-fb-line">صح!</div>
+        <div class="fb-why" id="dash-fb-why"></div>
+        <button class="btn btn-primary" id="dash-continue">متابعة</button>
+      </div>
     </div>
   </section>
 
@@ -2351,6 +2422,7 @@ window.GEOQ = [
 
 
   /* ============================= lane dash ============================= */
+  const LANE_X = ['16.5%', '50%', '83.5%'];
   const D = {
     opp: null, qs: [], i: 0, score: 0, os: 0, hearts: 3,
     phase: 'idle', t0: 0, dur: 9000, raf: 0, xp: 0,
@@ -2392,18 +2464,47 @@ window.GEOQ = [
     const idxs = shuffle([q.a].concat(wrongs));
     D.correctLane = idxs.indexOf(q.a);
     D.laneOpts = idxs.map(function (i) { return q.opts[i]; });
-    const track = $('#track');
-    track.classList.remove('locked');
-    track.innerHTML = '';
+
+    const hero = $('#hero');
+    hero.classList.remove('win', 'hit');
+    $('#hitfx').classList.remove('on');
+    $('#run').classList.remove('shake');
+    moveHero(1, true);
+
+    const gates = $('#gates');
+    gates.innerHTML = '';
+    gates.classList.remove('locked');
     D.laneOpts.forEach(function (o, i) {
-      const lane = document.createElement('div');
-      lane.className = 'lane';
-      lane.innerHTML = '<button class="gate" type="button">' + escapeHtml(o) + '</button><div class="runner">🏃</div><div class="rock">🪨</div>';
-      lane.querySelector('.gate').addEventListener('click', function () { pickLane(i); });
-      track.appendChild(lane);
-      if (i === 1) lane.querySelector('.runner').style.opacity = '1';
+      const g = document.createElement('button');
+      g.type = 'button';
+      g.className = 'gate';
+      g.style.left = LANE_X[i];
+      g.textContent = o;
+      g.addEventListener('click', function () { pickLane(i); });
+      gates.appendChild(g);
     });
+
+    const rocks = $('#rocks');
+    rocks.innerHTML = '';
+    for (let l = 0; l < 3; l++) {
+      for (let k = 0; k < 2; k++) {
+        const r = document.createElement('i');
+        r.className = 'rock';
+        r.style.left = LANE_X[l];
+        r.style.animationDuration = (1.45 + l * 0.12 + k * 0.06).toFixed(2) + 's';
+        r.style.animationDelay = (-(k * 0.72 + l * 0.31)).toFixed(2) + 's';
+        rocks.appendChild(r);
+      }
+    }
     tickDash();
+  }
+
+  function moveHero(lane, instant) {
+    const h = $('#hero');
+    if (!h) return;
+    if (instant) h.style.transition = 'none';
+    h.style.left = LANE_X[lane];
+    if (instant) { void h.offsetWidth; h.style.transition = ''; }
   }
 
   function tickDash() {
@@ -2436,17 +2537,14 @@ window.GEOQ = [
     D.phase = 'res';
     cancelAnimationFrame(D.raf);
     const q = D.qs[D.i];
-    const lanes = document.querySelectorAll('#track .lane');
-    $('#track').classList.add('locked');
-    lanes.forEach(function (l) { l.querySelector('.runner').style.opacity = '0'; });
-    lanes[D.correctLane].classList.add('good');
-    const chosen = lanes[i];
-    const runner = chosen.querySelector('.runner');
+    const gates = document.querySelectorAll('#gates .gate');
+    $('#gates').classList.add('locked');
+    const hero = $('#hero');
+    moveHero(i);
+    const left = Math.max(0, D.dur - (performance.now() - D.t0));
     if (i === D.correctLane) {
-      chosen.classList.add('good');
-      runner.style.opacity = '1';
-      runner.classList.add('up');
-      const left = Math.max(0, D.dur - (performance.now() - D.t0));
+      gates[i].classList.add('good');
+      hero.classList.add('win');
       const pts = 100 + Math.round(50 * (left / D.dur));
       D.score += pts; D.xp += 12; addXP(12);
       $('#dash-score').textContent = String(D.score);
@@ -2455,15 +2553,21 @@ window.GEOQ = [
       setTimeout(function () {
         D.i++;
         if (D.i >= D.qs.length) endDash(); else renderDash();
-      }, 850);
+      }, 950);
     } else {
-      chosen.classList.add('bad');
-      runner.style.opacity = '1';
-      D.hearts--;
-      renderHearts();
-      sfx.wrong();
-      oppScoresDash();
-      showDashFeedback(q, q.opts.indexOf(D.laneOpts[i]));
+      gates[i].classList.add('bad');
+      gates[D.correctLane].classList.add('good');
+      D.hearts--; renderHearts(); sfx.wrong(); oppScoresDash();
+      setTimeout(function () {
+        hero.classList.add('hit');
+        const fx = $('#hitfx');
+        fx.style.left = LANE_X[i];
+        fx.classList.add('on');
+        const run = $('#run');
+        run.classList.add('shake');
+        setTimeout(function () { run.classList.remove('shake'); }, 430);
+      }, 290);
+      setTimeout(function () { showDashFeedback(q, q.opts.indexOf(D.laneOpts[i])); }, 660);
     }
   }
 
@@ -2472,10 +2576,9 @@ window.GEOQ = [
     D.phase = 'res';
     cancelAnimationFrame(D.raf);
     const q = D.qs[D.i];
-    const lanes = document.querySelectorAll('#track .lane');
-    $('#track').classList.add('locked');
-    lanes.forEach(function (l) { l.querySelector('.runner').style.opacity = '0'; });
-    lanes[D.correctLane].classList.add('good');
+    $('#gates').classList.add('locked');
+    const gates = document.querySelectorAll('#gates .gate');
+    if (gates[D.correctLane]) gates[D.correctLane].classList.add('good');
     D.hearts--;
     renderHearts();
     sfx.wrong();
@@ -2741,4 +2844,4 @@ window.GEOQ = [
 
 </script>
 </body>
-                          </html>
+</html>
