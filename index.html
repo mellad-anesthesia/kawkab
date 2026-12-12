@@ -577,6 +577,30 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
 .rs:first-child b{color:var(--accent2)}
 .res-vs{margin:0 0 16px;color:var(--muted2);font-size:14px;font-weight:700}
 
+/* ---- first-run onboarding ---- */
+#s-onb{justify-content:center;text-align:center;position:relative}
+.onb-top{position:absolute;top:calc(var(--safe-t) + 16px);left:calc(var(--safe-l) + 18px);right:calc(var(--safe-r) + 18px);
+  display:flex;align-items:center;justify-content:space-between;gap:10px}
+.onb-dots{display:flex;gap:6px;align-items:center;margin:0 auto}
+.onb-dot{width:7px;height:7px;border-radius:99px;background:rgba(255,255,255,.2);display:block;transition:width .2s,background .2s}
+.onb-dot.on{width:20px;background:var(--accent)}
+.onb-spacer{width:34px}
+.onb-body{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:540px;padding:0 8px;margin-bottom:90px}
+.onb-mascot{width:148px;height:148px}
+.onb-visual{display:flex;gap:10px;align-items:center;justify-content:center;min-height:46px}
+.onb-title{margin:0;font-size:clamp(26px,4.4vw,38px);color:var(--text);font-weight:800}
+.onb-line{margin:0;color:var(--muted2);font-size:16.5px;line-height:1.8;max-width:33ch}
+.onb-actions{position:absolute;bottom:calc(var(--safe-b) + 26px);left:0;right:0;display:flex;justify-content:center;padding:0 18px}
+#onb-next{width:min(360px,100%)}
+.onb-check{display:flex;align-items:center;gap:8px;color:var(--muted2);font-size:13.5px;font-weight:700;margin-top:4px;cursor:pointer}
+.onb-check input{width:18px;height:18px;accent-color:#7C5CFF}
+.ov-lane{width:54px;height:42px;border-radius:12px;background:#fff;box-shadow:0 6px 0 rgba(140,140,220,.4)}
+.ov-heart{font-size:25px;line-height:1}
+.ov-coin{width:22px;height:22px;border-radius:50%;background:#FFCC33;box-shadow:0 3px 0 #E0A91F}
+.ov-note{width:124px;height:78px;border-radius:12px;background:#FFFCF2;padding:11px;display:flex;flex-direction:column;gap:7px;
+  box-shadow:0 6px 0 rgba(140,140,220,.4)}
+.ov-note i{display:block;height:6px;border-radius:99px;background:rgba(42,42,92,.22)}
+
 </style>
 </head>
 <body>
@@ -604,7 +628,27 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
         <button class="btn btn-ghost" id="btn-settings">إعدادات</button>
       </div>
     </div>
-    <p class="foot">كل مرة منافس جديد من دولة ثانية.</p>
+    <p class="foot">كل مرة منافس جديد من دولة ثانية. <button class="link" id="btn-tips">كيف ألعب؟</button></p>
+  </section>
+
+  <section class="screen" id="s-onb">
+    <div class="onb-top">
+      <button class="link" id="onb-skip">تخطي</button>
+      <div class="onb-dots" id="onb-dots"></div>
+      <span class="onb-spacer"></span>
+    </div>
+    <div class="onb-body">
+      <div class="mascot onb-mascot" aria-hidden="true"><div class="m-body"><span class="m-eye l"></span><span class="m-eye r"></span><span class="m-mouth"></span></div><span class="m-foot l"></span><span class="m-foot r"></span><span class="m-spark s1"></span><span class="m-spark s2"></span></div>
+      <div class="onb-visual" id="onb-visual"></div>
+      <h2 class="onb-title" id="onb-title">كوكب التحدي</h2>
+      <p class="onb-line" id="onb-line">…</p>
+      <label class="onb-check" id="onb-check-wrap" hidden>
+        <input type="checkbox" id="onb-check" checked> <span>لا تعرضها مرة ثانية</span>
+      </label>
+    </div>
+    <div class="onb-actions">
+      <button class="btn btn-primary btn-xl" id="onb-next">التالي</button>
+    </div>
   </section>
 
   <section class="screen" id="s-globe">
@@ -3324,6 +3368,58 @@ window.PACK = [
     show('result');
   }
 
+  /* ============================= first run ============================= */
+  const ONB_VIS = {
+    lanes: '<i class="ov-lane"></i><i class="ov-lane"></i><i class="ov-lane"></i>',
+    hearts: '<span class="ov-heart">❤️</span><span class="ov-heart">❤️</span><span class="ov-heart">❤️</span>',
+    coins: '<i class="ov-coin"></i><i class="ov-coin"></i><i class="ov-coin"></i>',
+    note: '<div class="ov-note"><i style="width:80%"></i><i style="width:62%"></i><i style="width:72%"></i></div>',
+  };
+  const ONB = [
+    { t: 'كوكب التحدي', l: 'لعبة أسئلة على مسار جري. كل جواب صح يقرّبك من الفوز.', v: '' },
+    { t: 'ثلاث بوابات', l: 'كل سؤال له ثلاث لوحات على المسارات. اضغط اللي تظنه صح.', v: 'lanes' },
+    { t: 'القلب والوقت', l: 'الجواب الغلط ينقص قلب من ثلاثة. والشريط داخل اللوحة هو وقت السؤال.', v: 'hearts' },
+    { t: 'العملات على الطريق', l: 'العملات موزعة على المسارات، وكل وحدة تنحسب لك وأنت تجري.', v: 'coins' },
+    { t: 'أسئلتك من ملزمتك', l: 'افتح أسئلتي، الصق ملزمتك، واضغط حوّل لأسئلة. الأسئلة تجيك من نصك، وكل شي يصير على جهازك.', v: 'note' },
+  ];
+  let onbI = 0;
+
+  function renderOnb() {
+    const s = ONB[onbI];
+    $('#onb-title').textContent = s.t;
+    $('#onb-line').textContent = s.l;
+    $('#onb-visual').innerHTML = ONB_VIS[s.v] || '';
+    $('#onb-next').textContent = onbI === ONB.length - 1 ? 'يلا نبدأ' : 'التالي';
+    $('#onb-check-wrap').hidden = onbI !== ONB.length - 1;
+    $('#onb-skip').style.visibility = onbI === ONB.length - 1 ? 'hidden' : 'visible';
+    const d = $('#onb-dots');
+    d.innerHTML = '';
+    ONB.forEach(function (_, i) {
+      const b = document.createElement('i');
+      b.className = 'onb-dot' + (i === onbI ? ' on' : '');
+      d.appendChild(b);
+    });
+  }
+
+  function openOnb() {
+    onbI = 0;
+    renderOnb();
+    show('onb');
+  }
+
+  function closeOnb(remember) {
+    S.onb = remember ? 1 : 0;
+    store.set('onb', S.onb);
+    show('home');
+  }
+
+  function onbNext() {
+    sfx.tap();
+    if (onbI < ONB.length - 1) { onbI++; renderOnb(); return; }
+    const cb = $('#onb-check');
+    closeOnb(!cb || cb.checked);
+  }
+
   /* ============================= screens ============================= */
   function show(name) {
     S.screen = name;
@@ -3444,6 +3540,9 @@ window.PACK = [
     $('#btn-again').addEventListener('click', () => { sfx.tap(); startGlobe(); });
     $('#btn-rematch').addEventListener('click', () => { sfx.tap(); startMatch(M.opp, playNow()); });
     $('#btn-home').addEventListener('click', () => { sfx.tap(); show('home'); });
+    $('#onb-next').addEventListener('click', onbNext);
+    $('#onb-skip').addEventListener('click', () => { sfx.tap(); closeOnb(true); });
+    $('#btn-tips').addEventListener('click', () => { sfx.tap(); openOnb(); });
 
     $('#btn-notes').addEventListener('click', () => {
       sfx.tap();
@@ -3541,10 +3640,12 @@ window.PACK = [
   refreshHome();
   startHomeGlobe();
   refreshHabit();
+  if (!store.get('onb', 0)) openOnb();
   // dev/deep links: #globe, #match, #result
   try {
     const h = (location.hash || '').replace('#', '');
     if (h === 'globe') { startGlobe(); }
+    else if (h === 'tips') { openOnb(); }
     else if (h === 'dash') {
       const c = PLAYABLE.filter(function (x) { return x.c === 'CN'; })[0] || PLAYABLE[0];
       M.pendingOpp = opponentFor(c);
