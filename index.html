@@ -39,7 +39,7 @@ body{
   color:var(--ink);-webkit-font-smoothing:antialiased;
   user-select:none;-webkit-user-select:none;overscroll-behavior:none;
 }
-#app{position:fixed;inset:0;overflow:hidden;
+#app{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;height:var(--vvh,100dvh);overflow:hidden;
   background:linear-gradient(180deg,#FBFAFF 0%,#F0F1FF 34%,var(--sky2) 62%,#DCDEFF 100%)}
 /* clouds + sun */
 #app::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
@@ -2264,6 +2264,19 @@ window.PACK = [
       try { localStorage.setItem('kt_' + k, JSON.stringify(v)); } catch (e) {}
     },
   };
+
+  /* iOS Safari: size the shell to the visible viewport so a bottom button is never
+     hidden behind Safari's toolbar (the layout viewport includes it). */
+  (function () {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const sync = function () {
+      document.documentElement.style.setProperty('--vvh', Math.round(vv.height) + 'px');
+    };
+    vv.addEventListener('resize', sync);
+    vv.addEventListener('scroll', sync);
+    sync();
+  })();
 
   /* ============================= audio ============================= */
   let actx = null;
