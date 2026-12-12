@@ -1952,6 +1952,7 @@ window.PACK = [
       scene.add(m); obstacles.push(m);
     }
     ready = true;
+    window.__K3D_DBG = { scene: scene, bMesh: bMesh, trunkMesh: trunkMesh, leafMesh: leafMesh, renderer: renderer };
     animate();
   }
 
