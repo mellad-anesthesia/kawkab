@@ -1811,7 +1811,7 @@ window.PACK = [
     const host = document.getElementById('run3d');
     const w = host.clientWidth, h = host.clientHeight;
     renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.setSize(w, h, false);
     host.appendChild(renderer.domElement);
 
@@ -1858,7 +1858,7 @@ window.PACK = [
     }
     for (const side of [-1, 1]) {
       for (let i = 0; i < 14; i++) addBuilding(side, true, -6 - i * 8 - Math.random() * 2, 112);
-      for (let i = 0; i < 10; i++) addBuilding(side, false, -10 - i * 11 - Math.random() * 3, 110);
+      for (let i = 0; i < 8; i++) addBuilding(side, false, -10 - i * 12 - Math.random() * 3, 96);
     }
     bMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1),
       new THREE.MeshLambertMaterial({ map: facadeTexture() }), bld.length);
@@ -1952,7 +1952,6 @@ window.PACK = [
       scene.add(m); obstacles.push(m);
     }
     ready = true;
-    window.__K3D_DBG = { scene: scene, bMesh: bMesh, trunkMesh: trunkMesh, leafMesh: leafMesh, renderer: renderer };
     animate();
   }
 
