@@ -1781,7 +1781,7 @@ window.PACK = [
     const grass = new THREE.Mesh(new THREE.PlaneGeometry(220, 240), new THREE.MeshLambertMaterial({ color: 0xc9e8cd }));
     grass.rotation.x = -Math.PI / 2; grass.position.set(0, -0.05, -100); scene.add(grass);
     const roadGeo = new THREE.PlaneGeometry(11, 220);
-    const roadMat = new THREE.MeshLambertMaterial({ map: roadTex });
+    const roadMat = new THREE.MeshBasicMaterial({ map: roadTex });
     road = new THREE.Mesh(roadGeo, roadMat);
     road.rotation.x = -Math.PI / 2;
     road.position.set(0, 0, -100);
