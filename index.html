@@ -548,6 +548,18 @@ h1{color:var(--text);text-shadow:0 12px 40px rgba(124,92,255,.45)}
 .sb.win .who{color:#BFF3DE}
 .sb.win .num{color:#7CF0C4}
 
+/* question panel as a hanging signpost over the road */
+#s-dash .dash-qtext{position:relative;z-index:6;background:#FFFCF2;color:#2A2A5C;
+  border:0;border-radius:16px;padding:13px 44px;font-weight:800;
+  box-shadow:0 6px 0 #C68A5C,0 8px 0 #A96F45,0 24px 34px -18px rgba(18,10,38,.7);
+  transform:perspective(1100px) rotateX(3.5deg);transform-origin:50% 0}
+#s-dash .dash-qtext::before,#s-dash .dash-qtext::after{content:"";position:absolute;top:100%;width:13px;height:26px;
+  border-radius:0 0 4px 4px;background:linear-gradient(180deg,#C68A5C,#9E6740);
+  box-shadow:inset 1px 0 0 rgba(255,255,255,.22)}
+#s-dash .dash-qtext::before{left:11%}
+#s-dash .dash-qtext::after{right:11%}
+#s-dash .gates{top:9%}
+
 </style>
 </head>
 <body>
@@ -1735,7 +1747,7 @@ window.PACK = [
   const CDN = 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
   let loading = false, ready = false, failed = false;
   let renderer, scene, camera, road, roadTex, grassTex, kerbL, kerbR, hero, heroParts = {};
-  let obstacles = [], coins = [], bld = [], bMesh, treeData = [], trunkMesh, leafMesh, dummy;
+  let obstacles = [], coins = [], bld = [], bMesh, treeData = [], trunkMesh, leafMesh, dummy, sparks = [], sparkI = 0;
   let laneX = [-2.6, 0, 2.6], lane = 1, targetX = 0, speed = 26, clock = 0, raf = 0;
   let fpsAvg = 0, frames = 0, lastT = 0;
 
@@ -1951,6 +1963,14 @@ window.PACK = [
       m.scale.setScalar(0.8 + Math.random() * 0.5);
       scene.add(m); obstacles.push(m);
     }
+    // ---- sparkle trail left behind the mascot when it grabs a coin ----
+    const sparkGeo = new THREE.SphereGeometry(0.1, 6, 5);
+    for (let i = 0; i < 14; i++) {
+      const m = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color: 0xffd75e, transparent: true, opacity: 1 }));
+      m.visible = false; m.userData.life = 0;
+      scene.add(m); sparks.push(m);
+    }
+
     ready = true;
     animate();
   }
@@ -2001,8 +2021,20 @@ window.PACK = [
       if (c.position.z > 0.9) { c.position.z -= 82; c.userData.got = false; c.visible = true; }
       if (!c.userData.got && c.position.z > 0.1 && Math.abs(c.position.x - hero.position.x) < 1.1) {
         c.userData.got = true; c.visible = false;
+        const sp = sparks[sparkI++ % sparks.length];
+        sp.position.set(hero.position.x + (Math.random() - 0.5) * 0.5, 0.9 + Math.random() * 0.5, hero.position.z - 0.2);
+        sp.scale.setScalar(1); sp.material.opacity = 1; sp.visible = true; sp.userData.life = 0.62;
         if (window.K3D && window.K3D.onCoin) window.K3D.onCoin();
       }
+    }
+    for (const sp of sparks) {
+      if (!sp.visible) continue;
+      sp.userData.life -= dt;
+      if (sp.userData.life <= 0) { sp.visible = false; continue; }
+      sp.position.z += speed * dt * 0.55;
+      sp.position.y += dt * 0.5;
+      sp.scale.setScalar(Math.max(0.05, sp.userData.life * 1.6));
+      sp.material.opacity = Math.min(1, sp.userData.life * 2.2);
     }
     const run = Math.sin(clock * 12);
     if (heroParts.legL) heroParts.legL.rotation.x = run * 0.7;
