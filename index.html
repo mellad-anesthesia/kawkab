@@ -1734,7 +1734,7 @@ window.PACK = [
 (function () {
   const CDN = 'https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
   let loading = false, ready = false, failed = false;
-  let renderer, scene, camera, road, roadTex, kerbL, kerbR, hero, heroParts = {}, obstacles = [], props = [], coins = [];
+  let renderer, scene, camera, road, roadTex, grassTex, kerbL, kerbR, hero, heroParts = {}, obstacles = [], props = [], coins = [];
   let laneX = [-2.6, 0, 2.6], lane = 1, targetX = 0, speed = 26, clock = 0, raf = 0;
   let fpsAvg = 0, frames = 0, lastT = 0;
 
@@ -1823,7 +1823,7 @@ window.PACK = [
     scene.add(dir);
 
     roadTex = stripeTexture();
-    const grassTex = grassTexture();
+    grassTex = grassTexture();
     const grass = new THREE.Mesh(new THREE.PlaneGeometry(420, 460), new THREE.MeshBasicMaterial({ map: grassTex }));
     grass.rotation.x = -Math.PI / 2; grass.position.set(0, -0.05, -200); scene.add(grass);
     const roadGeo = new THREE.PlaneGeometry(11, 220);
